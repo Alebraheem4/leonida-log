@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Leonida Log">
+<title>Leonida Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/* VOICE: an app on Jason and Lucia's phone, played in a dim room: quick, glanceable, one thumb
+   IDEA: the in-game phone: status bar, three apps in a dock (Today, Map, List), sheets that slide up
+   PICTURE: the full-screen map with pins that keep their size and group when they crowd
+   COLOUR and TYPE: night violet ground, sunset pink for pins and Missable, lagoon for done and actions; Archivo, wide for headings
+   LAYOUT: status bar + scope switch on top, one app at a time, dock at the bottom, sheet above the dock */
+:root{color-scheme:dark;
+--bg:#120f1f;--surf:#1c1830;--raised:#27213f;--fill:rgba(247,242,255,.07);--fill2:rgba(247,242,255,.12);
+--ink:#f7f2ff;--ink2:rgba(247,242,255,.72);--ink3:rgba(247,242,255,.45);--hair:rgba(247,242,255,.1);
+--pink:#ff4f8b;--orange:#ffa14a;--lagoon:#36d6c3;--onLagoon:#06231f;--sand:#f6e7c8;--violet:#9a7bff;
+--pin:#ff4f8b;--pin2:#ff8a2a;--tint:#36d6c3;--teal:#36d6c3;--sun:#ffc23d;
+--sea1:#29b6c9;--sea2:#0a7fa6;--shallow:#8ff0e4;--grass:#b9dc86;--forest:#7fbf63;--tree:#4f9a4a;--sand2:#ffe6a6;--swamp:#8fae62;--water:#3fb7d1;
+--rock:#a8977c;--road:#ffd166;--roadE:#9b7a3c;--city1:#fff;--city2:#ffc8d4;--city3:#bfe3ff;--city4:#d9d4e6;
+--dock:56px;--top:88px;--ease:cubic-bezier(.32,.72,0,1)}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Archivo,-apple-system,system-ui,sans-serif;font-stretch:100%;overflow-x:clip}
+::selection{background:var(--pink);color:#fff}
+a{color:var(--lagoon);text-underline-offset:3px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--lagoon);outline-offset:2px;border-radius:10px}
+.wide{font-stretch:125%;font-weight:800;letter-spacing:-.01em}
+.phone{max-width:480px;margin:0 auto;min-height:100dvh;position:relative;padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom) + 8px)}
+@media(min-width:700px){body{background:radial-gradient(90% 70% at 50% 0%,#2a1d48 0%,var(--bg) 70%)}.phone{margin:24px auto;min-height:calc(100dvh - 48px);border-radius:44px;background:var(--bg);box-shadow:0 0 0 10px #0b0914,0 0 0 11px #2d2744,0 40px 80px -20px rgba(0,0,0,.7);overflow:hidden}}
+
+/* status bar + scope */
+.top{position:sticky;top:0;z-index:40;background:rgba(18,15,31,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);padding:calc(env(safe-area-inset-top) + 6px) 16px 8px;border-bottom:1px solid var(--hair)}
+.status{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums;margin-bottom:5px}
+.status .app{margin-inline-start:auto;font-stretch:125%;font-weight:800;color:var(--ink)}
+.sync{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--ink3)}.sync.on{color:var(--lagoon)}
+.status .batt{display:inline-flex;align-items:center;gap:6px}
+.batt i{position:relative;width:22px;height:11px;border:1.5px solid var(--ink2);border-radius:4px;display:inline-block}
+.batt i::after{content:"";position:absolute;inset:2px auto 2px 2px;width:calc((100% - 4px) * var(--p,0));background:var(--lagoon);border-radius:1.5px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;min-height:34px;border-radius:9px;font-size:14px;font-weight:700;color:var(--ink2);cursor:pointer;transition:background .25s var(--ease),color .25s}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--raised);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.seg button:active{transform:scale(.97)}
+
+/* views */
+.view{padding:18px 16px 8px;animation:in .32s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:30px;line-height:1.1;margin:4px 0 6px;text-wrap:balance}
+h2{font-size:20px;line-height:1.2;margin:26px 0 10px}
+.lead{margin:0 0 14px;color:var(--ink2);font-size:15px}
+.lead b{color:var(--ink)}
+
+/* today */
+.widget{background:linear-gradient(160deg,#3a1f4e 0%,#2a1a3f 45%,var(--surf) 100%);border:1px solid var(--hair);border-radius:24px;padding:18px}
+.widget small{font-size:13px;color:var(--ink2);font-weight:600}
+.widget .next{font-size:26px;line-height:1.1;margin:4px 0 12px}
+.bar{height:6px;border-radius:3px;background:var(--fill2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--orange));border-radius:3px;transition:width .45s var(--ease)}
+.widget .meta2{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.steps{list-style:none;margin:14px -16px 0;padding:2px 16px 4px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.steps li{flex:none;scroll-snap-align:start}
+.steps button{display:grid;text-align:start;gap:2px;min-width:124px;min-height:58px;padding:9px 12px;border-radius:14px;border:1px solid var(--hair);background:rgba(18,15,31,.5);cursor:pointer}
+.steps small{font-size:12px;font-weight:700;color:var(--ink3)}
+.steps span{font-size:14px;font-weight:600;line-height:1.25}
+.steps .d{background:rgba(54,214,195,.1);border-color:transparent}.steps .d small{color:var(--lagoon)}
+.steps .n{border-color:var(--pink);background:rgba(255,79,139,.14)}.steps .n small{color:var(--pink)}
+.warn{margin-top:12px;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:rgba(255,161,74,.12);color:var(--orange);font-weight:600;font-size:15px}
+.warn svg{flex:none;width:20px;height:20px;margin-top:2px}
+
+/* rows */
+.list{list-style:none;margin:0;padding:0;background:var(--surf);border-radius:20px;overflow:hidden}
+.list>li{position:relative}
+.list>li+li::before{content:"";position:absolute;top:0;inset-inline:56px 0;border-top:1px solid var(--hair)}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:14px 16px;cursor:pointer;align-items:start}
+.t{display:block;font-size:16px;font-weight:700;line-height:1.3}
+.where{display:block;font-size:13px;color:var(--ink3);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 5px}
+.chip{font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px;background:var(--fill);color:var(--ink2)}
+.chip.ms{background:rgba(255,79,139,.16);color:var(--pink)}
+.chip.now{background:rgba(54,214,195,.14);color:var(--lagoon)}
+.chip.dur{background:rgba(255,161,74,.16);color:var(--orange)}
+.chip.lock{color:var(--ink3)}
+.desc{display:block;color:var(--ink2);font-size:15px;line-height:1.5}
+.desc code{font:600 14px ui-monospace,Menlo,monospace;background:var(--fill2);color:var(--sand);padding:1px 6px;border-radius:6px;white-space:nowrap}
+.vid{display:inline-flex;align-items:center;gap:7px;margin-top:9px;font-size:14px;font-weight:700;color:var(--orange);text-decoration:none}
+.vid svg{width:16px;height:16px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--ink3);border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s,transform .25s var(--ease)}
+input[type=checkbox]:checked{background:var(--lagoon);border-color:var(--lagoon);transform:scale(1.08)}
+input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid var(--onLagoon);border-width:0 2.6px 2.6px 0;transform:translateY(-1px) rotate(45deg)}
+li.done .t{color:var(--ink3);text-decoration:line-through;text-decoration-thickness:2px}
+li.done .desc,li.done .chips{opacity:.5}
+li.locked .it{opacity:.55}
+.duo{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.duo label{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px 0 10px;border-radius:12px;background:var(--fill);font-weight:700;cursor:pointer}
+.duo input{width:22px;height:22px}
+.dual .it{cursor:default}
+.empty{padding:28px 18px;text-align:center;color:var(--ink2);background:var(--surf);border-radius:20px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+
+/* list: stops as expandable rows */
+.filters{margin:0 0 14px}.tools2{display:flex;justify-content:flex-end;margin:-6px 0 4px}
+details.stop{background:var(--surf);border-radius:20px;margin-bottom:10px;overflow:hidden;scroll-margin-top:calc(var(--top) + 12px)}
+details.stop>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px;cursor:pointer}
+details.stop>summary::-webkit-details-marker{display:none}
+.dot{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font:800 13px/1 Archivo,sans-serif;font-stretch:112%;color:#fff;background:var(--pin)}
+.dot.w{background:var(--pin2)}.dot.m{background:#13a594}.dot.f{background:var(--sun);color:#1b1206}.dot.x{background:#5d5378}.dot.c{background:#8a63ff}
+.dot.done{background:var(--lagoon);color:var(--onLagoon)}
+.sm{flex:1;display:grid}
+.sm b{font-size:16px;line-height:1.25}
+.sm small{font-size:13px;color:var(--ink3);line-height:1.3}
+.cnt{font-size:14px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt.ok{color:var(--lagoon)}
+.chev{width:9px;height:9px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg) translate(-2px,-2px);transition:transform .25s var(--ease)}
+details[open] .chev{transform:rotate(225deg) translate(-2px,-2px)}
+.sbody{padding:0 14px 14px}
+.scene{border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--fill);position:relative}
+.scene svg,.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tagline{position:absolute;inset-inline-start:8px;bottom:8px;font-size:12px;font-weight:700;background:rgba(10,8,18,.66);color:#fff;padding:3px 9px;border-radius:8px}
+.plain{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(110% 110% at 20% 0%,color-mix(in srgb,var(--c) 45%,var(--surf)) 0%,var(--surf) 75%)}
+.plain b{font:800 64px/1 Archivo,sans-serif;font-stretch:125%;opacity:.9}
+.plain small{position:absolute;inset-inline:12px;bottom:10px;text-align:center;font-size:12px;font-weight:600;color:var(--ink2)}
+.crop{position:absolute;inset:0;width:100%;height:100%}
+.shotbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.shotbar button,.filebtn{position:relative;display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border:0;border-radius:11px;background:var(--fill);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.shotbar [data-rm]{color:var(--pink)}
+.filebtn input,.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.guides{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--ink3);margin:6px 0 12px}
+.guides a{font-weight:700;text-decoration:none}
+.sbody .list{background:var(--raised)}
+
+/* map */
+.mapview{padding:12px 12px 0}
+.maptools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 15px;border-radius:13px;border:0;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
+.btn.p{background:var(--lagoon);color:var(--onLagoon)}
+.btn.s{background:var(--fill);color:var(--ink)}
+.btn.k{background:linear-gradient(135deg,var(--pink),var(--orange));color:#1b0814}
+.btn:active{transform:scale(.97)}
+.fig{position:relative;margin:0 auto;border-radius:20px;overflow:hidden;background:#0a7fa6;max-width:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.fig.zoomed>svg{cursor:grab}
+.zc{position:absolute;inset-inline-end:10px;top:10px;display:grid;background:rgba(28,24,48,.9);border:1px solid var(--hair);border-radius:14px;overflow:hidden}
+.zc button{width:44px;height:44px;border:0;background:transparent;font-size:22px;font-weight:500;cursor:pointer;color:var(--ink)}
+.zc button+button{border-top:1px solid var(--hair)}
+.pin,.clu{cursor:pointer;outline:none}
+.pz{transform:scale(var(--k,1));transition:transform .08s linear}
+.pin text,.clu text{font:800 11px Archivo,sans-serif;font-stretch:112%;pointer-events:none}
+.pin .pl{font:700 12px Archivo,sans-serif;fill:#1c1830;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;opacity:0;transition:opacity .2s}
+.deep .pin .pl{opacity:1}
+.pin.sel .ring{opacity:1}
+.pin .ring{opacity:0;transition:opacity .2s}
+.pin.hid{display:none}.pin.lk .pz{opacity:.5}
+.pin:focus-visible circle.b{stroke:var(--lagoon);stroke-width:4}
+.lbl{font:700 13px Archivo,sans-serif;fill:#1c1c1e;paint-order:stroke;stroke:#fff;stroke-opacity:.9;stroke-width:4px;stroke-linejoin:round}
+.rg{font:700 12px Archivo,sans-serif;letter-spacing:2px;fill:#1c1c1e;fill-opacity:.62;paint-order:stroke;stroke:#fff;stroke-opacity:.4;stroke-width:3px}
+.rg.w{fill:#fff;fill-opacity:.8;stroke:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 4px 0;font-size:13px;color:var(--ink2)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
+.note{margin:10px 4px 0;font-size:13px;color:var(--ink3)}
+.howto{margin:10px 0 0;padding:14px;border-radius:16px;background:var(--surf);font-size:14px;color:var(--ink2)}
+.howto b{color:var(--ink)}
+
+/* sheet */
+.sheet{position:fixed;left:50%;width:min(480px,100%);transform:translateX(-50%);bottom:calc(var(--dock) + env(safe-area-inset-bottom));z-index:45;padding:0 10px 10px}
+.sheet .in{background:var(--raised);border:1px solid var(--hair);border-radius:24px;padding:10px 12px 12px;box-shadow:0 -10px 40px rgba(0,0,0,.45);animation:up .36s var(--ease)}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 10px}
+.sh{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:12px;align-items:center}
+.sh .pa{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/10}
+.sh .pa svg,.sh .pa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sh .pa .tagline{display:none}
+.sh h3{margin:0;font-size:18px;line-height:1.2}
+.sh p{margin:3px 0 0;font-size:13px;color:var(--ink2)}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--fill);cursor:pointer;display:grid;place-items:center}
+.x svg{width:14px;height:14px}
+.sh .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+
+/* dock */
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:50;width:min(480px,100%);padding:4px 14px calc(env(safe-area-inset-bottom) + 4px);background:rgba(18,15,31,.9);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--hair);display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(min-width:700px){.dock{bottom:24px;border-radius:0 0 44px 44px;border:0}.sheet{bottom:calc(var(--dock) + 24px)}}
+.dock button{border:0;background:transparent;display:grid;justify-items:center;gap:1px;min-height:48px;padding:3px 0;border-radius:12px;cursor:pointer;color:var(--ink3);font-size:11px;font-weight:700}
+.dock .ic{width:40px;height:26px;border-radius:9px;display:grid;place-items:center;transition:background .25s var(--ease)}
+.dock svg{width:20px;height:20px}
+.dock button[aria-selected=true]{color:var(--ink)}
+.dock button[aria-selected=true] .ic{background:linear-gradient(135deg,var(--pink),var(--orange));color:#1b0814}
+.dock button:active{transform:scale(.96)}
+.foot{padding:20px 4px 10px;color:var(--ink3);font-size:13px}
+.backup{display:grid;gap:6px;margin:14px 0;padding:14px;border-radius:16px;background:var(--surf);color:var(--ink2)}
+.backup b{color:var(--ink);font-size:15px}.brow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#ptext{width:100%;font:500 16px ui-monospace,Menlo,monospace;background:var(--raised);color:var(--ink);border:1px solid var(--hair);border-radius:12px;padding:10px;margin:6px 0}
+.reset{background:none;border:0;color:var(--pink);font-weight:700;min-height:44px;cursor:pointer;padding:0}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}.confirm.on{display:flex}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header class="top">
+    <div class="status"><span class="batt" id="batt"><i></i><span id="pct">0%</span></span><span id="sync" class="sync">On this device</span></div>
+    <div class="seg" role="tablist" aria-label="Chapter" id="scope"><button role="tab" data-sc="1" aria-selected="false">Chapter 1</button><button role="tab" data-sc="2" aria-selected="true">Chapter 2</button><button role="tab" data-sc="0" aria-selected="false">Free roam</button></div>
+  </header>
+
+  <section class="view" id="v-today"></section>
+
+  <section class="mapview" id="v-map" hidden>
+    <div class="maptools">
+      <div class="seg" id="mode" hidden><button data-mode="real" aria-pressed="true">Official</button><button data-mode="sketch" aria-pressed="false">Drawn</button></div>
+      <label class="btn k" id="loadbtn">Load official map<input type="file" accept="image/*" id="mapfile"></label>
+      <a class="btn s" href="https://mapgenie.io/grand-theft-auto-6/maps/leonida" target="_blank" rel="noopener">Map Genie</a>
+    </div>
+    <div class="fig" id="m-le"><svg viewBox="0 0 600 480" role="img" aria-label="Map of Leonida with pins" id="svg-le"></svg>
+      <div class="zc"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="reset" aria-label="Show whole map"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg></button></div></div>
+    <div class="key" id="key"></div>
+    <p class="note" id="mapnote"></p>
+    <button class="reset" id="dropmap" hidden>Remove official map</button>
+    <div class="howto" id="howto"><b>Want the real map?</b> Save the official Leonida map from Rockstar's GTA VI site (<a href="https://www.rockstargames.com/VI" target="_blank" rel="noopener">rockstargames.com/VI</a>), then tap <b>Load official map</b> and pick it. It stays in this browser only.</div>
+  </section>
+
+  <section class="view" id="v-list" hidden>
+    <h1 class="wide" id="lt">Chapter 2</h1>
+    <p class="lead" id="lsub"></p>
+    <div class="tools2"><button class="reset" id="foldall" style="color:var(--lagoon)">Collapse all</button></div>
+    <div class="seg filters" id="filter"><button data-f="all" aria-pressed="true">All</button><button data-f="now" aria-pressed="false">Now</button><button data-f="miss" aria-pressed="false">Missable</button><button data-f="todo" aria-pressed="false">To do</button></div>
+    <div id="stops"></div>
+    <div class="foot"><span class="confirm" id="confirm">Clear every tick here? <button class="btn k" id="yes">Clear ticks</button><button class="btn s" id="no">Keep</button></span>
+      <button class="reset" id="reset">Reset this list</button>
+      <div class="backup"><b>Move your progress</b><span>Copy it here, then paste it into the site on another phone or browser.</span>
+        <div class="brow"><button class="btn s" id="bcopy">Copy my progress</button><button class="btn s" id="bpaste">Paste progress</button></div>
+        <div id="pbox" hidden><textarea id="ptext" rows="3" placeholder="Paste your progress code here"></textarea><div class="brow"><button class="btn p" id="pload">Load progress</button><span id="pmsg"></span></div></div></div>
+      <p>Pins and steps come from fan guides (Leonida Field Guide, Beebom, MetaForge, Outputlag, PowerPyx, GTABase and others, November 2026). “Single source” means one guide reports it. Your ticks, screenshots and map stay in this browser. Not affiliated with Rockstar Games.</p></div>
+  </section>
+</div>
+
+<div class="sheet" id="sheet" hidden><div class="in" id="sheetin"></div></div>
+
+<nav class="dock" role="tablist" aria-label="Apps">
+  <button role="tab" data-tab="today" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Today</button>
+  <button role="tab" data-tab="map" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg></span>Map</button>
+  <button role="tab" data-tab="list" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6.5 1.6 1.6L8.5 5M4 12.5l1.6 1.6 2.9-3.1M4 18.5l1.6 1.6 2.9-3.1M12 7h8M12 13h8M12 19h8"/></svg></span>List</button>
+</nav>
+
+<script>
+{
+const G=[
+ {ch:1,id:'house',rpx:55.1,rpy:84.1,n:1,kind:'p',map:'kl',x:350,y:176,lx:0,ly:26,anchor:'middle',short:"Jason's",name:"Jason's house",where:'Key Lento, your Chapter 1 safehouse',items:[
+  ['med','Meditate with Lucia',"The morning after “Down to Earth”, follow Lucia from the kitchen to the balcony and accept. Only offered in Chapter 1. Good news if you missed it: players who unlocked Positive Mental Attitude without it confirm it doesn't count for the trophy.",'Activity',1],
+  ['mags','The 5 books','Ashes of Glory, Lethal By Design, Orca: A Whole Different Animal, Off the Hook and Body Copy. Check the bedside table, living room, tool shed and back deck. Copies reportedly appear elsewhere, but the house is gone after this chapter.','Collectible',1],
+  ['console','Play the living-room console games','Only playable here in Chapter 1.','Activity',1],
+  ['fix','Fix up the house for Lucia','During “Coming Home”: fix the steps, the leaky roof and the railing, then fix and paint the wall.','Relationship',1],
+  ['bike','Dinka Enduro and Crest kayak (Ultimate Edition)',"Waiting outside the house from the start. Reportedly usable only in this chapter.",'Vehicle',1],
+  ['stash','Empty the floorboard stash',"Loose floorboards in Jason's bedroom. Take the cash out and spend it.",'Money',1],
+  ['gps','Los Santos on the boat GPS',"Check the GPS screen on the boat in Jason's yard: it shows GTA V's map. Single source.",'Easter egg',0],
+  ['dolores','Feed Dolores a mouse',"Jason's pet snake. Gives an early Focus Mode boost.",'Bonus',0]]},
+ {ch:1,id:'shirley',rpx:56.6,rpy:83.0,n:2,kind:'p',map:'kl',x:386,y:146,lx:0,ly:-46,anchor:'middle',short:"Shirley's",name:"Shirley's house",where:'Next door to Jason',items:[
+  ['rum',"Get Shirley's Rum","Shirley's first errand. Gone once you start “Tourist Trap”.",'Side mission',1]]},
+ {ch:1,id:'peggy',rpx:57.2,rpy:82.8,n:3,kind:'p',map:'kl',x:428,y:178,lx:18,ly:22,anchor:'start',short:"Peggy's",name:"Peggy's house",where:"Close to Shirley's",items:[
+  ['scooter','Steal the Scooter',"Shirley's second errand. Take Peggy's mobility scooter from outside. She gives chase but doesn't get far.",'Side mission',1]]},
+ {ch:1,id:'siren',rpx:53.6,rpy:85.3,n:4,kind:'p',map:'kl',x:150,y:262,lx:0,ly:34,anchor:'middle',short:"The Siren's Chest",name:"The Siren's Chest",where:'Southwest Key Lento',items:[
+  ['neck','Buy the missable necklace for Lucia','Choose “Order Necklace” ($475) at The Siren\'s Chest, next to the barbershop in southern Key Lento. Available after “Feng Shui”; it\'s delivered to Jason\'s house.','Item',1]]},
+ {ch:1,id:'errands',rpx:57.6,rpy:82.2,n:5,kind:'p',map:'kl',x:270,y:212,lx:-14,ly:-16,anchor:'end',short:'Shops & errands',name:'Around Key Lento',where:'Shops, and the “Coming Home” errands',items:[
+  ['groc','Pick up groceries','Optional “Coming Home” errand. These boost your relationship with Lucia from the start.','Relationship',1],
+  ['flow','Buy flowers','Optional “Coming Home” errand.','Relationship',1],
+  ['lneck','Buy Lucia a necklace','Optional “Coming Home” errand.','Relationship',1],
+  ['chop','Get the chop','Optional “Coming Home” errand.','Relationship',1],
+  ['clothes',"Get Lucia's clothes",'Optional “Coming Home” errand.','Relationship',1],
+  ['rxmen','RX-Men parody comic','Buy it at the 24/7 store in Key Lento.','Easter egg',0]]},
+ {ch:1,id:'swamp',n:'A',kind:'w',map:'le',px:52,py:73,lx:-16,ly:-4,anchor:'end',short:'Swamp guns',name:'Pelican Valley swamp',where:'Research outpost and a wrecked cabin',items:[
+  ['vf5','Crabshack VF5 SMG','Best early gun. At the abandoned research outpost, find the keypad door at the first shack. PC password <code>CLEAVES</code>, safe <code>0072</code>, door <code>0212</code>. A giant crab attacks after the PC login.','Weapon',0],
+  ['akulus','Swamp Bait Akulus revolver','On the floor of the wrecked, blood-covered cabin. No fight needed.','Weapon',0],
+  ['sm69',"Cruel Huntsman's SM-69 sniper",'Same cabin, on the far side, next to sniper ammo.','Weapon',0]]},
+ {ch:1,id:'motel',n:'B',kind:'w',map:'le',px:56.6,py:70.7,lx:60,ly:18,anchor:'start',short:'Tiger motel',name:'Run-down tiger motel',where:'South of Hamlet',items:[
+  ['laird','Kingfishers Laird 350 sniper','Follow the gunfire to the motel. Loot the first room, then the room next door. It may get boarded up if you drive off.','Weapon',0]]},
+ {ch:1,id:'hamlet',n:'C',kind:'w',map:'le',px:54.7,py:68.3,lx:70,ly:-26,anchor:'start',short:"Skeeter's bar",name:"Skeeter's bar",where:'Hamlet',items:[
+  ['kirk','Kirk: hunt the Skunk Ape','Read the flyer and call Kirk. Night only. It starts in Chapter 1 and finishes in Chapter 2, and counts toward the Strangers & Freaks trophy.','Side mission',0]]},
+ {ch:1,id:'southwind',n:'D',kind:'w',map:'le',px:32.8,py:85.4,lx:0,ly:-16,anchor:'middle',short:'Southwind',name:'Southwind dock',where:'West of Key Lento, next to Mile Zero Air Station',items:[
+  ['mav','First helicopter: Buckingham Maverick',"Walk through the open gate to the dock. No wanted level needed. Southwind's airstrip also has easy planes.",'Vehicle',0]]},
+ {ch:1,id:'milezero',n:'E',kind:'w',map:'le',px:27.2,py:86.2,lx:0,ly:30,anchor:'middle',short:'Mile Zero',name:'Mile Zero Air Station',where:'Northern airfield',items:[
+  ['lazer','P-996 LAZER fighter jet','After “Gone Fishing” (as Jason). Take off fast: you get an instant 4 to 5 star wanted level and two jets chase you.','Vehicle',0],
+  ['tank','Military tank','Steal one at the base. Shooting enemies with it unlocks the “Challenging Tank” objective. Single source.','Vehicle',0]]},
+ {ch:1,id:'wrecks',n:'F',kind:'w',map:'le',px:47.4,py:86,lx:0,ly:30,anchor:'middle',short:'Wrecks',name:"Kenton's shipwrecks",where:'Waters around the Leonida Keys',items:[
+  ['kenton','Start treasure diving with Kenton','Use the metal detector underwater. 33 discoveries count toward 100%. Kenton stops offering work after Chapter 1 and comes back later.','Side mission',0]]},
+ {ch:1,id:'kl',n:'KL',kind:'p',map:'le',px:55,py:84,lx:20,ly:20,anchor:'start',short:'Key Lento ›',name:'Key Lento',where:'Pins 1 to 5',jump:true,items:[]},
+ {ch:1,id:'fishing',n:'M1',kind:'m',name:'“Gone Fishing”',where:'Story mission',items:[
+  ['cash',"Donnie's hidden cash",'In the white-and-red trailer on your way toward the plane.','Mission item',1],
+  ['cigar','Macizo cigar','Mandy throws it away outside. Pick it up before you leave.','Mission item',1]]},
+ {ch:1,id:'dongone',n:'M2',kind:'m',name:'“Don Gone”',where:'Story mission, late Chapter 1',items:[
+  ['rev',"Donnie's H&L .38 revolver","It's in the trunk of Donnie's '85 Blista. Open the trunk before you destroy the car. The game flags it as unique.",'Weapon',1]]},
+ {ch:1,id:'drugs',n:'M3',kind:'m',name:'“Find the Lost Drugs”',where:'Optional mission',items:[
+  ['drugs','Complete Find the Lost Drugs','Unlocks after “Buck Me”. Chapter 1 only.','Side mission',1]]},
+ {ch:1,id:'nopin',n:'?',kind:'x',name:'No fixed pin',where:'Spots the guides describe only loosely',items:[
+  ['w22','Kingfishers W-22 rifle','Loot it during the Fishing Shacks illegal operation in Wetman Bay, the swamp southwest of Hamlet. Go by boat and clear the guards.','Weapon',0],
+  ['type9','Conspiracist Type 9',"Mariana County, far north: a trailer lot just under the word “Leonida” on the map. Find the trapdoor behind the satellite-dish trailer and drop into the bunker. Single source.",'Weapon',0],
+  ['hunter',"Hunter's Laird 350",'Random roadside encounter near Hamlet: follow the gunshots and help the wounded hunters.','Weapon',0]]},
+ {ch:1,id:'final',n:'!',kind:'f',name:'Before “Tourist Trap”',where:'Anywhere, do these last',items:[
+  ['fence','Sell your loot at fences','There are only a few fences in Chapter 1, so sell what you have now.','Money',1],
+  ['savings','Put $5,000 in Family Savings','In the BuckMe app, use Buck Yourself to move money from checking into Family Savings, up to the $5,000 goal. It can never be withdrawn, but it is the only money that carries into Chapter 2.','Money',1],
+  ['spend','Spend the rest on things that carry over','Pocket cash, your BuckMe checking balance and the floorboard stash are all lost. Spend them on weapons, attachments, armor, clothes, tattoos and haircuts. Skip upgrades for Jason\'s car: it is gone after this chapter.','Money',1],
+  ['explore','Explore Key Lento','Catch any random encounters while you can still free roam.','Bonus',1],
+  ['save','Make a backup save',"Use one of the 15 manual save slots and never overwrite it. Missions can't be replayed.",'Save',1]]},
+ {ch:2,id:'starlet',n:1,kind:'p',map:'le',px:31,py:37.5,lx:-16,ly:4,anchor:'end',short:'Starlet Motel',name:'Starlet Motel',where:'Port Gellhorn, Kelly County. Your Chapter 2 safehouse',items:[
+  ['c2-hmh','Read “Help Me Help You Help Me”','Magazine at the motel reception desk.','Collectible',1],
+  ['c2-ww','Read “Wizard Wang”','Magazine on the cafeteria counter, near the window and the radio.','Collectible',1],
+  ['c2-victor','Victor Maravilla card','On the fridge in the Starlet Motel kitchen. The kitchen is closed after Chapter 2.','Collectible',1],
+  ['c2-bryson','Bryson Powers card','On top of the washing machine in the laundry room, which may be boarded up after this chapter.','Collectible',1],
+  ['c2-vicki','Vicki card','Beside the toilet in the motel office bathroom.','Collectible',1],
+  ['c2-wyman',"Help Wyman with his Dominator","He's in the parking lot outside your room. Rev the engine while he adds racing fuel. Can't be triggered after you leave the motel.",'Encounter',1],
+  ['c2-cats','Pet and feed the three motel cats','Gives a Focus boost. Single source.','Bonus',1],
+  ['c2-shotgun','Gutterball Moreland 850 shotgun','In a gun case on the pool table in the north-east corner of Kingpin Bowling, during the optional “Hit Kingpin Bowling” job. Once picked up it stays in your weapon locker.','Weapon',1],
+  ['c2-scrapper','Scrapper VF5C','During the Kolt & Associates robbery at La Cascara Motel, look on the top floor. Single source.','Weapon',1]]},
+ {ch:2,id:'gellhorn',n:2,kind:'p',map:'le',px:28.5,py:34,lx:-16,ly:-6,anchor:'end',short:'Port Gellhorn',name:'Around Port Gellhorn',where:'Shops, bars and the bowling alley',items:[
+  ['c2-gun','Get your Chapter 1 guns back',"“Pick Up a Gun”: at Gellhorn Outfitters, open the green metal cabinet and choose Manage Weapons. Your bought and unique guns are all there.",'Task',0],
+  ['c2-pool','Beat the Delights Cabaret pool player','Play after “Afternoon Delight” but before “Checking Out”, because the club closes for a while afterwards.','Activity',1],
+  ['c2-bowl','Hit Kingpin Bowling','Optional job in southern Port Gellhorn. For “Let\'s Go Bowling”, take all three valuables: the Gutterball shotgun (pool table, north-east corner), the Crowex Octane watch (south-east office) and the office safe, code <code>0300</code>.','Side mission',1],
+  ['c2-hat','Arthur Morgan\'s hat','The “Genuine Cowboy Hat” ($35) on a guitar case on the couch at a yard sale in southern Port Gellhorn. Only there in Chapter 2.','Easter egg',1],
+  ['c2-moses',"Register Lucia's first car with Moses","The first registration and respray are free, so steal the most valuable untracked car you can find. Later registrations cost more for pricier cars.",'Vehicle',0]]},
+ {ch:2,id:'kirk2',n:'K',kind:'w',map:'le',px:44.5,py:65,lx:-18,ly:-2,anchor:'end',short:'Kirk finale',name:'Cottonmouth Lake',where:'Mariana County. The end of Kirk\'s Skunk Ape hunt',items:[
+  ['c2-kirk','Help Kirk Find Mr. Mangrove',"You've found the 3 effigies, so this is next. A few in-game days later Kirk texts you. It's Lucia only and night only: meet him at Cottonmouth Lake. Board his helicopter to get the Mister Mangrove Laird 350, a unique tranquilizer rifle. Every ending counts for Strangers & Freaks, but only shooting Mr. Mangrove pays $10,000.",'Side mission',0]]},
+ {ch:2,id:'watson',n:'W',kind:'w',map:'le',px:42.9,py:69.7,lx:-18,ly:12,anchor:'end',short:'Paradise Garage',name:'Paradise Garage',where:'Watson Bay, Grassrivers',items:[
+  ['c2-buggy',"'67 Vapid Dominator Buggy (Ultimate Edition)","Pick it up after finishing Billy's “Thrillbillies”. It also unlocks Wyman's Classic Car Collection, where he restores abandoned classics for you.",'Vehicle',0]]},
+ {ch:2,id:'lummox',n:'L',kind:'w',map:'le',px:45.5,py:19,lx:0,ly:-16,anchor:'middle',short:'Hunting decks',name:'Bret Vogel',where:'Lummox County. Jason only, after “Coffee Break”',items:[
+  ['c2-bret','Start the hunting decks','Meet Bret in “Veteran Hunted”, then hunt the animals on each deck with clean head or heart shots. All 15 decks earn the “Fair Game” trophy.','Side mission',0]]},
+ {ch:2,id:'c2jobs',n:'?',kind:'x',name:'Side jobs',where:'No fixed pin',items:[
+  ['c2-kyle','Kyle at McKittrick Farm',"Make a save in a spare slot before “Check Out McKittrick Farm”. If Kyle dies or his plane crashes, his later jobs (and the Strangers & Freaks trophy) can break. If that happens, go back to the farm and steal the plane: Kyle should text you about his next job.",'Side mission',1],
+  ['c2-mud',"Billy's Mud Club jobs","“Thrillbillies” opens after “Coffee Break” (Wyman points you to the Mud Club) and pays up to $2,500 for first place. It leads to “Twist Wrist, Smash, Grab”, an armored car robbery with Billy.",'Side mission',0],
+  ['c2-drbill',"Dr. Bill's extra cash","During “Slam Dunk”, pick up the extra cash at the airstrip south-west of Port Gellhorn before you leave. Single source. The mission itself pays $1,700 the next day and turns Dunk into a fence.",'Mission item',1],
+  ['c2-mosesjobs',"Moses' car drop-offs","Finish all of them to get his Emperor Sultan as a gift. Register it at a garage ($1,600) so you don't lose it.",'Vehicle',0]]},
+ {ch:2,id:'medit',n:'M',kind:'x',name:'Meditation spots',where:'Open after “Coffee Break”. Do each one as Jason and as Lucia',items:[
+  ['med-swamp','Swamp','End of a wooden dock beside a lookout tower in Buckskin Swamp, Kelly County. You already did Jason, so Lucia still needs it.','Kelly County',0,'dual'],
+  ['med-sand','Smooth Sand','A small sandbar off the west coast of Capri, the northernmost one off Belpoint.','Mariana County',0,'dual'],
+  ['med-stone','Worn Stone','Candlelit wooden deck at a small camp on the Emerald River, above a side channel branching east.','Kelly County',0,'dual'],
+  ['med-red','Red Rocks','Stone ring on a red dirt ridge in Manifest Canyon, just south of the highway bridge.','Kelly County',0,'dual'],
+  ['med-wheel','Water Wheel','Across from the waterwheel at the ruined Lawton Co. Paper Mill in south Moreau, below the MacAlister Gold Mine.','Lummox County',0,'dual'],
+  ['med-cliff','Jutting Cliff','Stone ring on a bare rock ridge behind a steel lookout tower in Mount Kalaga National Park, overlooking a mine.','Lummox County',0,'dual'],
+  ['med-fall','Waterfall','Northwest of Tallaloko, beside a waterfall south of the train tracks.','Lummox County',0,'dual'],
+  ['med-sea','Seaside','Rocky outcrop partway along the beach east of Waning Sands.','Leonard County',0,'dual'],
+  ['med-summit','The Summit','Top of the big peak in Mount Kalaga National Park. Its marker only appears after every other spot is done, and Jason and Lucia meditate there together.','Lummox County',0]]},
+ {ch:2,id:'later',n:'→',kind:'m',name:'Paused until Chapter 3',where:"Can't be done right now",items:[
+  ['c2-kenton',"Kenton's last 2 dives","You've done 4 of the 6. The dive sites are switched off for all of Chapter 2 and come back in Chapter 3. The second batch is Lujuriosa, Cinco Torres and Santa Sierra, with six finds at each.",'Chapter 3',0]]},
+ {ch:2,id:'final2',n:'!',kind:'f',name:'Before “Checking Out”',where:'Shown on the map as “Move to Vice City”',items:[
+  ['c2-15k','Have at least $15,000','“Prepare for Vice City” opens after “Coffee Break” and needs $15,000 before the last mission unlocks. This time you keep your cash, bank balance and cars.','Money',1],
+  ['c2-save','Make a backup save',"Save in a spare slot before “Checking Out”, and before “Behind on Payments” if you still need Lucia's necklace. Missions can't be replayed.",'Save',1]]},
+ {ch:0,id:'fr-turnt',n:'W1',kind:'w',map:'le',px:33.8,py:61.0,name:'Turnt Nipper .38',where:'Paraglider wreck in the trees, Bobcat Bight',items:[
+  ['fr-turnt','Turnt Nipper .38 pistol','A crashed paraglider hangs in the pine trees on the beach. Shoot the parachute to bring it down, then search the wreck. You can reach it from Chapter 1.','Weapon',0]]},
+ {ch:0,id:'fr-permit',n:'W2',kind:'w',map:'le',px:36.0,py:84.4,name:'Permit Keys shipwreck',where:'Near Mile Zero Air Station. Go by boat',items:[
+  ['fr-permit','Assassin Nipper .38 and Smuggler Gorse 425','Find the hatch in the floor of the wrecked boat for a free pistol and shotgun. Single source.','Weapon',0]]},
+ {ch:0,id:'fr-bat',n:'W3',kind:'w',map:'le',px:47.4,py:34.3,name:'Brontasaurus Bat',where:'Dino Golf, Frogswater',items:[
+  ['fr-bat','Brontasaurus Bat','Inside a batting cage on the right side of the abandoned dinosaur mini golf.','Weapon',0]]},
+ {ch:0,id:'fr-hobo',n:'W4',kind:'w',map:'le',px:56.3,py:68.4,name:'Hamlet Storage',where:'Behind Hamlet Pawn, Hamlet (pin approximate)',items:[
+  ['fr-hobo','Marabunta Grande Hobo sawed-off','Go round the back of Hamlet Pawn to the rear entrance of Hamlet Storage. The shotgun is in an open gun case on the floor. Available from Chapter 1.','Weapon',0]]},
+ {ch:0,id:'fr-comshot',n:'W5',kind:'w',map:'le',px:56.0,py:83.4,name:'Sea lion statue house',where:'Key Lento (pin approximate)',items:[
+  ['fr-comshot','Unpacked Comshot 12 combat shotgun','Find the house to the right of the pink sea lion statue, break open the second-floor door and look behind the bathroom door. Single source.','Weapon',0]]},
+ {ch:0,id:'fr-infernus',n:'C1',kind:'c',map:'le',px:69.8,py:49.7,name:'Pegassi Infernus',where:'Police station car park, 9th St, Crosstown',items:[
+  ['fr-infernus','Pegassi Infernus','Sneak past the guards to the 7th floor, clone the key and leave over the stunt jump. It has a tracker, so lose the cops before you garage it. Needs the Key Cloner (Chapter 3).','Car',0]]},
+ {ch:0,id:'fr-vitello',n:'C2',kind:'c',map:'le',px:73.0,py:33.0,name:'Pegassi Vitello',where:'Villa garage, Flamingo Parkway, Waning Sands',items:[
+  ['fr-vitello','Pegassi Vitello','Hop the fence, open the garage, clone the key and drive out the main gate. If the gate blocks you, blow it open. Needs the Key Cloner (Chapter 3).','Car',0]]},
+ {ch:0,id:'fr-hellfire',n:'C3',kind:'c',map:'le',px:59.3,py:67.3,name:'Gauntlet Hellfire',where:'M7 junkyard off Galerina St, east of Boone Speedway, Hamlet',items:[
+  ['fr-hellfire','Bravado Gauntlet Hellfire','Open the junkyard gates first for a fast escape, sneak past the crew to the back and clone the key. Needs the Key Cloner (Chapter 3).','Car',0]]},
+ {ch:0,id:'fr-furia',n:'C4',kind:'c',map:'le',px:65.0,py:64.0,name:'Piccia Furia',where:'Mansion garage, Palladia Lane, Peacock Estates',items:[
+  ['fr-furia','Piccia Furia','Find the mansion, get into the garage and take it. Single source.','Car',0]]},
+ {ch:0,id:'fr-tempesta',n:'C5',kind:'c',map:'le',px:71.4,py:53.4,name:'Pegassi Tempesta',where:'NE 3rd Street, Downtown Vice City',items:[
+  ['fr-tempesta','Pegassi Tempesta','A random repossession job, so it isn\'t always there. Drive past now and then; when it shows up, clone the key and shake the police.','Car',0]]},
+ {ch:0,id:'fr-banshee',n:'C6',kind:'c',map:'le',px:29.7,py:52.3,name:'Bravado Banshee',where:'Sweetbay Inn, East Buckley Drive, Capri',items:[
+  ['fr-banshee','Bravado Banshee','Check the inn car park late at night; if it isn\'t there, try another night. It also unlocks as a cheat after all Combat challenges. Single source.','Car',0]]},
+ {ch:0,id:'fr-toros',n:'C7',kind:'c',map:'le',px:76.4,py:59.8,name:'Pegassi Toros',where:'Pegassi Residences, Bayside Drive, Tequesta',items:[
+  ['fr-toros','Pegassi Toros','Parked out front in the evenings when it spawns. Single source.','Car',0]]},
+ {ch:0,id:'fr-paragon',n:'C8',kind:'c',map:'le',px:83.6,py:53.2,name:'Ascot Paragon',where:'The Banana Hole, Shore Drive, Ocean Beach',items:[
+  ['fr-paragon','Ascot Paragon','Check the lot by the bar in the evening. Single source.','Car',0]]},
+ {ch:0,id:'fr-growler',n:'C9',kind:'c',map:'le',px:81.6,py:50.9,name:'Pfister Growler',where:'Multistorey car park, Fig Street, Ocean Beach',items:[
+  ['fr-growler','Pfister Growler','Walk the car park levels in the afternoon. Single source.','Car',0]]},
+ {ch:0,id:'fr-mamba',n:'C10',kind:'c',map:'le',px:77.1,py:41.0,name:'Mamba GT',where:'Mansion in Leaf Links',items:[
+  ['fr-mamba','Mamba GT','Start the side job “¡Dale Mamba!”, get the key inside the mansion and drive it out.','Car',0]]},
+ {ch:0,id:'fr-ufo',n:'E1',kind:'p',map:'le',px:33.4,py:35.6,name:'UFO abduction',where:'Dirt road north-west of the Starlet Motel (pin approximate)',items:[
+  ['fr-ufo','UFO abduction (The Truth Is Out There)','Chapter 2 or later, alone, after 2 AM: drive the dirt road north-west of the Starlet Motel, between Port Gellhorn and Manifest Canyon. Look for a car with flashing lights and open doors and follow the light. It doesn\'t spawn every night. Unlocks the trophy and starts the “Alien Dreams” quest: sleep at a safehouse, then after “Breakfast Run” rescue the alien at a bunker south of Hamlet for permanent Health, Stamina and Focus boosts.','Easter egg',0]]},
+ {ch:0,id:'fr-nest',n:'E2',kind:'p',map:'le',px:62.0,py:69.3,name:'A literal Easter egg',where:'The Longest Tower, South Vice-Dale',items:[
+  ['fr-nest','Throw the egg from the radio tower','Climb the ladder to the very top (6 to 7 minutes), find the bird\'s nest and throw an egg as far as you can. A strong throw plays a secret cutscene. A BASE jump starts from the same platform.','Easter egg',0]]},
+ {ch:0,id:'fr-dexter',n:'E3',kind:'p',map:'le',px:80.3,py:43.3,name:"Dexter's apartment",where:'Washington Island, near Top Fun Drones',items:[
+  ['fr-dexter',"Dexter's apartment and boat","The door won't open, but check the rooftop for a serial killer's kit, then find his boat nearby. Players say you can steal it. Not confirmed by Rockstar.",'Easter egg',0]]},
+ {ch:0,id:'fr-cooldog',n:'E4',kind:'p',map:'le',px:13.7,py:46.7,name:'Cool Dog',where:'Open sea off the western islands',items:[
+  ['fr-cooldog','Get rescued by Cool Dog','Get stranded far out at sea and wait: a dog on a jet ski pulls up and drops you on a beach full of dogs. One guide mentions a hidden wallet with $1,218 there.','Easter egg',0]]},
+ {ch:0,id:'fr-sahouse',n:'E5',kind:'p',map:'le',px:66.1,py:39.3,name:'San Andreas teaser house',where:'Belville, Leonard County',items:[
+  ['fr-sahouse','Conspiracy garage','With no cops watching, break in through the white garage door to find a conspiracy den. There\'s a snake in the car trunk, and a meteorite you can sell online.','Easter egg',0]]},
+ {ch:0,id:'fr-sos',n:'E6',kind:'p',map:'le',px:18.2,py:64.0,name:'SOS island',where:'Mariana Island, far west of Watson Bay',items:[
+  ['fr-sos','Found-footage phone','Find the two signs (“SOS” and “Send Beer”), then examine the phone on the ground for a creepy video. Single source.','Easter egg',0]]},
+ {ch:0,id:'fr-meteor',n:'E7',kind:'p',map:'le',px:55.5,py:19.5,name:'Violet meteor crash',where:'Below Table Rock peak, northern Lummox County',items:[
+  ['fr-meteor','Find the meteor crater','From Table Rock peak, head east and downhill to the crater and standing stones.','Easter egg',0]]},
+ {ch:0,id:'fr-kalaga',n:'E8',kind:'p',map:'le',px:51.1,py:22.3,name:'Mount Kalaga shed',where:'Summit, Mount Kalaga National Park',items:[
+  ['fr-kalaga','Crack the summit shed code','Climb the tower and read the board for a code, enter it on the keypad of the wooden shed just below, and read page two of the logbook. Single source.','Easter egg',0]]},
+ {ch:0,id:'fr-cars2',n:'C?',kind:'c',name:'Rare cars, no exact pin',where:'Reported by single guides',items:[
+  ['fr-penumbra','Penumbra FF (Fast & Furious nod)','In a villa garage on Vespucci Island, Vice City. The same villa has a Toy Story Easter egg.','Car',0],
+  ['fr-ctoros','Charred Toros','Reported in La Perle, and one of the best early free cars.','Car',0],
+  ['fr-firebug','Firebug Dominator','Reported in Port Gellhorn, near you in Chapter 2.','Car',0]]},
+ {ch:0,id:'fr-collect',n:'Co',kind:'x',name:'Collectibles',where:'All over Leonida, any time',items:[
+  ['fr-mags','Magazines, books and comics','27 to find plus 7 book swaps. 30 of 34 unique titles count for 100%.','Collectible',0],
+  ['fr-cards','Collectible cards','480 cards in 18 sets. Finish 15 sets for 100%.','Collectible',0],
+  ['fr-flamingo','Cocaine flamingos','Shoot pink flamingos with a black-and-white beak (not the yellow-beaked decor) and sell what drops. 100 of 125 for 100%, and 50 unlocks the Inflatable Flamingo.','Collectible',0],
+  ['fr-animals','Study animals','Zoom in with binoculars and hold the study button. 100 of 255 needed.','Collectible',0],
+  ['fr-waink','WAiNK scans','Scan 100 landmarks and 200 of the 277 base vehicles, boats and aircraft included.','Collectible',0],
+  ['fr-stunts','Stunts','300 of 397: stunt jumps, under-the-bridge flights, knife flights and BASE jumps. Under-the-bridges are the quickest.','Collectible',0]]},
+ {ch:0,id:'fr-cheats',n:'Ch',kind:'x',name:'Challenge unlocks',where:'Progress menu > Challenges (80 in 8 categories)',items:[
+  ['fr-cheatveh','Cheat vehicles','Cheats only unlock after you finish the story (confirmed by players loading saves at different points). Then: 5 Exploration challenges for the Sea Sparrow, all Exploration for the Carbon RS, all Vehicle for the Emerus, all Combat for the Banshee, all Fitness for the \'65 Dominator. Using a cheat turns off trophies and saving for that session.','Unlock',0]]},
+ {ch:0,id:'fr-later',n:'3+',kind:'m',name:'Side stories in later chapters',where:'Not free roam: these open with the story',items:[
+  ['fr-yago','Yago street racing (Chapter 3)','Unlocks after “Dealer\'s Choice”. Do “Race Against Yago” as soon as it appears: it\'s time-sensitive. Jason only.','Side mission',1],
+  ['fr-randy',"Randy's Wish List (Chapter 3)","Unlocks after “Clonin' Keys, Makin' GS”, which also gives you the Key Cloner for the cars above. Pays far more than Moses.",'Side mission',0],
+  ['fr-andy','Andy: the Cellerica pyramid (Chapter 3)','Lucia only. Climb the “Cellerichain” and finish with “Puff Puff Pass”.','Side mission',0],
+  ['fr-tyrone','Tyrone: Kitty Litter Labs (Chapter 3)','Shut down the labs for the “Spin On This!” trophy.','Side mission',0],
+  ['fr-pete',"Pilot Pete's deliveries (Chapter 4)",'Jason only. Recover Pete\'s plane, then fly his delivery jobs. Counts toward Strangers & Freaks.','Side mission',0],
+  ['fr-squalo','Shitzu Squalo speedboat (Chapter 4)','Ultimate Edition. Docked in the Washington Beach canal.','Vehicle',0],
+  ['fr-cheetah',"'95 Grotti Cheetah (Chapter 5)",'Ultimate Edition. In the Pegassi Residences garage after “Honest Abe”.','Vehicle',0]]}
+];
+const SCN={house:'house',shirley:'cottage',peggy:'scooter',siren:'shop',errands:'shops',swamp:'swamp',motel:'motel',hamlet:'bar',southwind:'heli',milezero:'jet',wrecks:'wreck',fishing:'fishing',dongone:'car',drugs:'beach',nopin:'compass',final:'sunset',starlet:'starlet',gellhorn:'pool',kirk2:'kirk',watson:'car',lummox:'hunt',c2jobs:'farm',later:'wreck',final2:'vice'};
+const GL={
+ house:[['Beebom','https://beebom.com/gta-6-chapter-1-missable-items-activities/'],['Meditation map','https://www.gtabase.com/gta-6/map/?feature=meditation']],
+ shirley:[['Cutscene Wire','https://cutscenewire.com/games/gta-6/trophies/gta-6-missable-trophies-collectibles-and-content/']],
+ peggy:[['Cutscene Wire','https://cutscenewire.com/games/gta-6/trophies/gta-6-missable-trophies-collectibles-and-content/']],
+ siren:[['Beebom','https://beebom.com/gta-6-chapter-1-missable-items-activities/']],
+ errands:[['AltChar','https://www.altchar.com/guides/grand-theft-auto-6-6-things-to-do-before-chapter-1-ends-aonmR7f3sGMo']],
+ swamp:[['Leonida Field Guide','https://asdesignsabhi-cmd.github.io/leonida-guide/']],
+ motel:[['Leonida Field Guide','https://asdesignsabhi-cmd.github.io/leonida-guide/']],
+ hamlet:[['Push Square','https://www.pushsquare.com/guides/gta-6-search-for-the-skunk-ape-kirk-skunk-apeology-101-walkthrough'],['Effigies (GTA Boom)','https://www.gtaboom.com/gta-6-search-for-tree-effigies-walkthrough-2af2']],
+ southwind:[['Leonida Field Guide','https://asdesignsabhi-cmd.github.io/leonida-guide/']],
+ milezero:[['Leonida Field Guide','https://asdesignsabhi-cmd.github.io/leonida-guide/']],
+ wrecks:[['GTA Boom','https://www.gtaboom.com/gta-6-treasure-hunting-2b73'],['MetaForge','https://metaforge.app/gta-6/gta-6-underwater-discoveries-locations']],
+ fishing:[['Outputlag','https://outputlag.com/guides/gta-6-missables/']],
+ dongone:[['Outputlag','https://outputlag.com/guides/gta-6-missables/']],
+ drugs:[['Game-Checklists','https://game-checklists.com/gta6/guides/missables/']],
+ nopin:[['Leonida Field Guide','https://asdesignsabhi-cmd.github.io/leonida-guide/']],
+ final:[['GTABase: money','https://www.gtabase.com/gta-6/articles/how-to-keep-your-money-safe-in-gta-6']],
+ starlet:[['Beebom','https://beebom.com/gta-6-chapter-2-missables-items/'],['MetaForge','https://metaforge.app/gta-6/gta-6-chapter-2-missables-point-of-no-return']],
+ gellhorn:[['Game-Checklists','https://game-checklists.com/gta6/guides/missables/'],['Weapon lockers','https://www.gamesradar.com/games/grand-theft-auto/how-to-remove-guns-from-trunk-recover-weapons-ammu-nation-gta-6/'],['Keeping cars','https://outputlag.com/guides/gta-6-keep-register-cars/']],
+ kirk2:[['PowerPyx','https://www.powerpyx.com/gta-6-help-kirk-find-mr-mangrove-walkthrough/']],
+ watson:[['Leonida Field Guide','https://asdesignsabhi-cmd.github.io/leonida-guide/']],
+ lummox:[['Leonida Field Guide','https://asdesignsabhi-cmd.github.io/leonida-guide/']],
+ c2jobs:[['MetaForge','https://metaforge.app/gta-6/gta-6-chapter-2-missables-point-of-no-return']],
+ medit:[['Exact spots on GTABase map','https://www.gtabase.com/gta-6/map/?feature=meditation'],['Outputlag','https://outputlag.com/guides/gta-6-meditation-spots/']],
+ later:[['GTA Boom: dives part 2','https://www.gtaboom.com/gta-6-kenton-treasure-diving-part-2-6889']],
+ 'fr-later':[['Leonida Field Guide','https://asdesignsabhi-cmd.github.io/leonida-guide/']],'fr-collect':[['Leonida Field Guide','https://asdesignsabhi-cmd.github.io/leonida-guide/']],'fr-turnt':[['VicePulse','https://vicepulse.org/gta-6/weapons/weapon-locations']],'fr-comshot':[['VicePulse','https://vicepulse.org/gta-6/weapons/weapon-locations']],'fr-hobo':[['Space4Games','https://space4games.com/en/games-en/gta-6-unique-weapons-locations-stats/']],'fr-bat':[['Space4Games','https://space4games.com/en/games-en/gta-6-unique-weapons-locations-stats/']],'fr-cars2':[['TheBestMods','https://thebestmods.com/gta-6/hidden-cars/']],'fr-vitello':[['GTA6Pat','https://gta6pat.com/secrets/hidden-cars/']],'fr-infernus':[['GTA6Pat','https://gta6pat.com/secrets/hidden-cars/']],'fr-hellfire':[['GTA6Pat','https://gta6pat.com/secrets/hidden-cars/']],
+ final2:[['KeenGamer','https://www.keengamer.com/articles/guides/gta-6-chapter-2-guide-all-missables-and-things-to-do-before-checking-out/']]};
+SCN.medit='zen';Object.assign(SCN,{'fr-collect':'compass','fr-cheats':'jet','fr-later':'vice','fr-cars2':'car'});
+const KEY='gta6-ch1-v1';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){done={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}if(window.queueSync)queueSync()};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(KEY+'-'+k);localStorage.setItem(KEY+'-'+k,v)}catch(_){return null}finally{if(v!==undefined&&window.queueSync)queueSync()}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rich=s=>esc(s).replace(/&lt;code&gt;(.*?)&lt;\/code&gt;/g,'<code>$1</code>');
+const cls=k=>({w:'w',m:'m',f:'f',x:'x',c:'c'}[k]||'');
+const col=g=>({w:'var(--pin2)',m:'#13a594',f:'var(--sun)',x:'#5d5378',c:'#8a63ff'}[g.kind]||'var(--pin)');
+const units=i=>i[5]==='dual'?[i[0]+'-j',i[0]+'-l']:[i[0]];
+const isDone=i=>units(i).every(k=>done[k]);
+const $=id=>document.getElementById(id);
+for(const g of G)if(g.short==null)g.short='';
+const PERSON={shirley:'Shirley',peggy:'Peggy',hamlet:'Kirk',kirk2:'Kirk',wrecks:'Kenton',lummox:'Bret',watson:'Wyman',later:'Kenton'};
+const MIS={2:["What's in the Bag?",'Take Care of Jason','Overnight Charges','Just Moved In',"Girls' Trip",'Moses','New Look','How Do I Look?','Painkiller Supplier','Ambulance Chaser','Behind on Payments','Slam Dunk','Daily Driver','Breakfast Run','Coffee Break','Prepare for Vice City','Afternoon Delight','Checking Out']};
+const AFT={'c2-gun':5,'c2-moses':6,'c2-mosesjobs':6,'c2-kyle':10,'c2-drbill':11,'c2-bowl':15,'c2-shotgun':15,'c2-scrapper':15,'c2-buggy':15,'c2-bret':15,'c2-mud':15,'c2-15k':15,'c2-pool':17,'c2-save':17,'c2-kenton':99,
+ 'med-swamp':15,'med-sand':15,'med-stone':15,'med-red':15,'med-wheel':15,'med-fall':15,'med-cliff':15,'med-sea':15,'med-summit':15};
+const DUR={'c2-drbill':12};
+const aft=i=>AFT[i[0]]||0;
+const FROM={'fr-infernus':3,'fr-vitello':3,'fr-hellfire':3,'fr-tempesta':3,'fr-dexter':3,'fr-yago':3,'fr-randy':3,'fr-andy':3,'fr-tyrone':3,'fr-pete':4,'fr-squalo':4,'fr-cheetah':5};
+const CUR=2;
+const from=i=>FROM[i[0]]||1;
+let last2=10;{const v=ls('last2b');if(v!==null&&v!=='')last2=+v;else{const o=ls('last2');const M2={6:13,7:12,8:14,9:15,10:17,11:18};if(o!==null&&M2[+o])last2=M2[+o]}}
+for(const g of G)for(const i of g.items){i._ch=g.ch;i._g=g}
+const status=i=>{const g=i._g;if(g.ch===0){const f=from(i);return f>CUR?['From Chapter '+f,'lock']:['Available now','now']}if(!MIS[g.ch])return null;const a=aft(i),du=DUR[i[0]],M=MIS[g.ch];
+  if(a>=99)return['Chapter 3','lock'];if(du&&last2<du)return['During '+M[du-1],du-last2<=2?'dur':'lock'];if(a<=last2)return['Now','now'];return['After '+M[a-1],'lock']};
+const availNow=i=>{const s=status(i);return !s||s[1]==='now'||s[1]==='dur'};
+const minAft=g=>Math.min(...g.items.map(aft));const minFrom=g=>Math.min(...g.items.map(from));
+const STOPS=G.filter(g=>!g.jump).map((g,ix)=>[g,ix]).sort((a,b)=>a[0].ch!==b[0].ch?a[1]-b[1]:a[0].ch===2?(minAft(a[0])-minAft(b[0]))||(a[1]-b[1]):a[0].ch===0?(minFrom(a[0])-minFrom(b[0]))||(a[1]-b[1]):a[1]-b[1]).map(x=>x[0]);
+for(const g of STOPS)if(g.ch===0)g.items.sort((a,b)=>from(a)-from(b));
+for(const g of STOPS)if(g.ch===2)g.items.sort((a,b)=>aft(a)-aft(b));
+const pct=g=>g.px!=null?[g.px,g.py]:g.rpx!=null?[g.rpx,g.rpy]:null;
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const LX=p=>p*6,LY=p=>p*4.8;
+for(const g of G)if(g.map==='le'){g.x=LX(g.px);g.y=LY(g.py)}
+const spline=pts=>{const n=pts.length;let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+    d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}
+  return d+'Z'};
+const blob=(cx,cy,rx,ry,k=10,j=.22)=>spline(Array.from({length:k},(_,i)=>{const a=i/k*Math.PI*2,r=1-j/2+rnd()*j;return[cx+Math.cos(a)*rx*r,cy+Math.sin(a)*ry*r]}));
+const palm=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 C1.5 -6 3 -12 2 -18" stroke="#8a5a2b" stroke-width="1.8" fill="none" stroke-linecap="round"/><g transform="translate(2 -18)" fill="#2f9e57">${[-165,-125,-60,-20,25].map(a=>`<ellipse rx="7" ry="1.8" cx="6" transform="rotate(${a})"/>`).join('')}</g></g>`;
+const shade=`<defs><filter id="ds" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".4"/></filter>
+ <linearGradient id="seaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--sea1)"/><stop offset="1" stop-color="var(--sea2)"/></linearGradient>
+ <pattern id="wv" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M2 12 q5 -5 10 0 M22 4 q5 -5 10 0" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" fill="none"/></pattern></defs>`;
+
+/* ---------- Leonida map ---------- */
+function drawLeonida(){
+  const land=spline([[6,7],[40,4],[61,8],[67,20],[75,32],[85,43],[90,56],[87,67],[79,74],[66,78],[56,79],[47,77],[40,70],[34,60],[30,47],[25,32],[16,25],[5,22]].map(([a,b])=>[LX(a),LY(b)]));
+  const keys=[[22,87.5,26,8,-8],[29.5,86.5,16,6,-6],[36,85.8,20,6,-6],[42.5,85.4,12,5,-4],[48,85.2,18,6,-4],[55,84,36,10,-10],[61.5,82,14,5,-12],[65,80.6,8,4,-12]];
+  const kE=keys.map(([a,b,rx,ry,r])=>`<ellipse cx="${LX(a)}" cy="${LY(b)}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${LX(a)} ${LY(b)})"/>`).join('');
+  seed=11;
+  let trees='';for(let i=0;i<260;i++){const x=20+rnd()*420,y=20+rnd()*140;trees+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(2+rnd()*2.4).toFixed(1)}"/>`}
+  let farms='';for(let r=0;r<5;r++)for(let c=0;c<6;c++){const col=['#e9d98c','#cfe38f','#b4d46f','#f2e3a6','#a9cf72'][(r*3+c)%5];farms+=`<rect x="${200+c*22}" y="${160+r*16}" width="20" height="14" rx="1.5" fill="${col}" opacity=".85"/>`}
+  let mts='';[[270,104,46,34],[300,92,56,44],[334,100,48,36],[318,118,38,24],[284,124,34,22]].forEach(([x,y,w,h])=>{mts+=`<path d="M${x-w/2} ${y+h/2} L${x} ${y-h/2} L${x+w/2} ${y+h/2}Z" fill="var(--rock)"/><path d="M${x} ${y-h/2} L${x+w/2} ${y+h/2} L${x+w*.08} ${y+h/2}Z" fill="#000" opacity=".14"/><path d="M${x} ${y-h/2} L${x-w*.13} ${y-h/2+h*.28} L${x-w*.02} ${y-h/2+h*.22} L${x+w*.1} ${y-h/2+h*.3}Z" fill="#fff" opacity=".85"/>`});
+  let swampDots='';for(let i=0;i<120;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd());swampDots+=`<circle cx="${(305+Math.cos(a)*95*r).toFixed(0)}" cy="${(330+Math.sin(a)*42*r).toFixed(0)}" r="${(1.5+rnd()*2).toFixed(1)}"/>`}
+  let city='';for(let i=0;i<14;i++)for(let j=0;j<8;j++){const x=420+j*11+(i%2)*3,y=170+i*10;if(rnd()<.18)continue;city+=`<rect x="${x}" y="${y}" width="${8+rnd()*2|0}" height="7" rx="1" fill="var(--city${1+(rnd()*4|0)})"/>`}
+  let towers='';[[478,214,7,26],[488,206,8,34],[468,222,6,18],[497,218,6,22],[482,232,9,16]].forEach(([x,y,w,h])=>{towers+=`<rect x="${x+3}" y="${y-h+3}" width="${w}" height="${h}" fill="#000" opacity=".18"/><rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="var(--city3)" stroke="#fff" stroke-opacity=".7"/><rect x="${x}" y="${y-h}" width="${w/2}" height="${h}" fill="#fff" opacity=".25"/>`});
+  let gell='';for(let i=0;i<6;i++)for(let j=0;j<5;j++){if(rnd()<.2)continue;gell+=`<rect x="${150+j*9}" y="${150+i*8}" width="7" height="6" rx="1" fill="var(--city${1+(rnd()*4|0)})"/>`}
+  let waves='';for(let i=0;i<30;i++){waves+=`<path d="M${(rnd()*600).toFixed(0)} ${(rnd()*480).toFixed(0)} q4 -4 8 0 q4 4 8 0" stroke="#fff" stroke-opacity=".25" stroke-width="1.3" fill="none"/>`}
+  let kpalms='';keys.forEach(([a,b,rx])=>{if(rx>12)kpalms+=palm(LX(a)-rx/3,LY(b)+1,.55)+palm(LX(a)+rx/3,LY(b)+2,.5)});
+  const road=d=>`<path d="${d}" stroke="var(--roadE)" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="var(--road)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `${shade}<clipPath id="landc"><path d="${land}"/></clipPath>
+  <rect width="600" height="480" fill="url(#seaG)"/><rect width="600" height="480" fill="url(#wv)"/>${waves}
+  <g fill="none" stroke="var(--shallow)" stroke-opacity=".55" stroke-width="22" stroke-linejoin="round"><path d="${land}"/></g>
+  <g fill="var(--shallow)" fill-opacity=".55" stroke="var(--shallow)" stroke-opacity=".55" stroke-width="14">${kE}</g>
+  <path d="${land}" fill="var(--grass)"/>
+  <g clip-path="url(#landc)">
+    <path d="${blob(150,90,170,80,9)}" fill="var(--forest)"/><path d="${blob(330,60,140,50,8)}" fill="var(--forest)"/>
+    <g fill="var(--tree)" opacity=".8">${trees}</g>
+    ${farms}
+    
+    <path d="${blob(305,332,105,50,11)}" fill="var(--swamp)"/>
+    <g stroke="var(--water)" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".9"><path d="M215 320 C240 330 255 312 280 325 S320 345 350 330 S390 320 405 335"/><path d="M240 350 C265 345 285 360 310 352 S350 340 380 352"/><path d="M262 300 C280 310 300 296 320 306"/></g>
+    <g fill="var(--tree)" opacity=".9">${swampDots}</g>
+    <path d="${blob(258,298,28,17,8,.15)}" fill="var(--water)" stroke="var(--sand)" stroke-width="3"/>
+    ${gell}
+    <path d="${land}" fill="none" stroke="var(--sand)" stroke-width="10"/>
+    ${city}${towers}
+    ${mts}
+  </g>
+  <path d="${land}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>
+  <g fill="var(--sand)" stroke="#fff" stroke-opacity=".6" stroke-width="1.2">${kE}</g>
+  ${kpalms}
+  ${road('M440 30 C455 90 470 130 470 190 S468 280 440 330 S380 378 340 392')}
+  ${road('M470 250 C420 252 380 262 340 258 S240 236 205 200 S150 140 110 112')}
+  ${road('M300 30 C305 80 318 130 312 170 S300 260 320 300 S330 350 330 380')}
+  <path d="M340 392 C320 402 300 406 285 410 S230 412 205 414 S160 418 130 420" stroke="var(--roadE)" stroke-width="2.4" fill="none" stroke-dasharray="7 4"/>
+  <text x="300" y="148" text-anchor="middle" class="rg">MOUNT KALAGA</text>
+  <text x="466" y="160" text-anchor="middle" class="rg">VICE CITY</text>
+  
+  <text x="112" y="120" text-anchor="middle" class="rg">KELLY COUNTY</text><text x="258" y="276" text-anchor="middle" class="rg" style="font-size:10px;letter-spacing:1px">COTTONMOUTH L.</text>
+  <text x="200" y="466" text-anchor="middle" class="rg w">LEONIDA KEYS</text>
+  <g transform="translate(560 430)"><circle r="20" fill="#fff" fill-opacity=".9"/><path d="M0 -15 L5 2 L0 -1 L-5 2Z" fill="var(--pin)"/><text y="14" text-anchor="middle" style="font:700 10px Inter,sans-serif" fill="#1d1418">N</text></g>
+  <g id="pins-le"></g>`;
+}
+function pinLE(g){const big=g.jump,r=big?13:10;
+  const lead=Math.hypot(g.lx,g.ly)>40?`<line x1="0" y1="0" x2="${g.lx*0.85}" y2="${g.ly*0.85-4}" stroke="#1d1418" stroke-opacity=".55" stroke-width="1.5"/>`:'';
+  return `<g class="pin" tabindex="0" role="link" aria-label="${esc(g.name)}" data-go="${g.id}" transform="translate(${g.x} ${g.y})">${lead}
+  <circle filter="url(#ds)" r="${r}" fill="${big?'var(--pin)':'var(--pin2)'}" stroke="#fff" stroke-width="2.2" data-pf="${g.id}"/>
+  <text y="4" text-anchor="middle" fill="#fff" style="font:700 ${big?10:11}px Inter,sans-serif">${esc(g.n)}</text>
+  <text class="lbl" x="${g.lx}" y="${g.ly}" text-anchor="${g.anchor}">${esc(g.short)}</text></g>`}
+
+/* ---------- Key Lento map ---------- */
+function drawKL(){
+  const isl='M62 276 C110 238 190 250 250 214 S370 140 460 120 S548 82 582 78 C590 98 566 122 528 140 S412 198 340 222 S200 292 104 304 C78 306 54 296 62 276Z';
+  seed=5;
+  let mangrove='';for(let i=0;i<90;i++){const t=rnd(),x=90+t*470,y=262-t*170+(rnd()*10-14);mangrove+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(2.5+rnd()*3).toFixed(1)}"/>`}
+  const houses=[[330,200,'#ff8fa3'],[345,192,'#7fd6ff'],[365,182,'#ffd166'],[398,165,'#c8a2ff'],[412,170,'#ff8fa3'],[440,152,'#7fd6ff'],[470,140,'#ffd166'],[300,212,'#c8a2ff'],[230,236,'#7fd6ff'],[205,250,'#ff8fa3'],[180,262,'#ffd166'],[130,275,'#7fd6ff'],[500,126,'#ff8fa3'],[520,118,'#c8a2ff']];
+  const hs=houses.map(([x,y,c])=>`<g transform="translate(${x} ${y})"><rect x="-5" y="-4" width="11" height="9" fill="#fff" filter="url(#ds)"/><path d="M-6.5 -3.5 L0.5 -9 L7.5 -3.5Z" fill="${c}"/></g>`).join('');
+  let pal='';for(let i=0;i<26;i++){const t=rnd(),x=80+t*480,y=278-t*172+rnd()*14-4;pal+=palm(x,y,.6)}
+  const docks=[[350,176,350,150],[150,262,138,240],[520,118,526,98]].map(([x1,y1,x2,y2])=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8a5a2b" stroke-width="3"/>`).join('');
+  const boats=[[352,146],[134,236],[128,244],[528,94]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M-7 0 L7 0 L5 4 L-5 4Z" fill="#fff" filter="url(#ds)"/><rect x="-2" y="-3" width="5" height="3" fill="var(--teal)"/></g>`).join('');
+  return `${shade}<clipPath id="klc"><path d="${isl}"/></clipPath>
+  <rect width="600" height="340" fill="url(#seaG)"/><rect width="600" height="340" fill="url(#wv)"/>
+  <path d="${isl}" fill="none" stroke="var(--shallow)" stroke-opacity=".6" stroke-width="28"/>
+  <g fill="var(--sand)" stroke="var(--shallow)" stroke-width="6" stroke-opacity=".6"><ellipse cx="34" cy="300" rx="18" ry="8"/><ellipse cx="560" cy="62" rx="22" ry="9"/><ellipse cx="510" cy="42" rx="10" ry="5"/></g>
+  <path d="${isl}" fill="var(--grass)"/>
+  <g clip-path="url(#klc)"><g fill="var(--tree)" opacity=".85">${mangrove}</g><path d="${isl}" fill="none" stroke="var(--sand)" stroke-width="12"/></g>
+  <path d="M120 286 C190 276 260 236 330 206 S470 140 560 96" fill="none" stroke="#6b6670" stroke-width="7" stroke-linecap="round"/>
+  <path d="M120 286 C190 276 260 236 330 206 S470 140 560 96" fill="none" stroke="var(--road)" stroke-width="1.4" stroke-dasharray="6 5"/>
+  <path d="M560 96 L600 70" stroke="#6b6670" stroke-width="5"/><path d="M60 290 L0 312" stroke="#6b6670" stroke-width="5"/>
+  <g stroke="#8d8892" stroke-width="3" fill="none" stroke-linecap="round"><path d="M330 206 L350 176"/><path d="M386 182 L380 150"/><path d="M420 168 L432 190"/><path d="M160 268 L150 262"/></g>
+  ${docks}${boats}${hs}${pal}
+  <text x="236" y="262" class="rg">KEY LENTO</text>
+  <g transform="translate(560 290)"><circle r="18" fill="#fff" fill-opacity=".9"/><path d="M0 -13 L5 2 L0 -1 L-5 2Z" fill="var(--pin)"/><text y="13" text-anchor="middle" style="font:700 10px Inter,sans-serif" fill="#1d1418">N</text></g>
+  ${G.filter(g=>g.map==='kl').map(g=>`<g class="pin" tabindex="0" role="link" aria-label="${esc(g.name)}" data-go="${g.id}" transform="translate(${g.x} ${g.y})">
+  <path filter="url(#ds)" d="M0 0 C-4 -8 -14 -12 -14 -24 A14 14 0 1 1 14 -24 C14 -12 4 -8 0 0Z" fill="var(--pin)" stroke="#fff" stroke-width="2.5" data-pf="${g.id}"/>
+  <text class="n" y="-19" text-anchor="middle" fill="#fff">${g.n}</text>
+  <text class="lbl" x="${g.lx}" y="${g.ly}" text-anchor="${g.anchor}">${esc(g.short)}</text></g>`).join('')}`;
+}
+
+/* ---------- scene illustrations (320x180) ---------- */
+let sid=0;
+function scene(kind){
+  const u='s'+(sid++);
+  const sky=(a,b)=>`<linearGradient id="${u}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><rect width="320" height="180" fill="url(#${u}k)"/>`;
+  const sea=(y,a='#21b5c4',b='#0a6f93')=>`<linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><rect y="${y}" width="320" height="${180-y}" fill="url(#${u}s)"/><g stroke="#fff" stroke-opacity=".35" stroke-width="1.5" fill="none"><path d="M20 ${y+14} q8 -5 16 0"/><path d="M120 ${y+28} q8 -5 16 0"/><path d="M230 ${y+18} q8 -5 16 0"/></g>`;
+  const P=(x,y,s)=>palm(x,y,s*3);
+  const sun=(x,y,r,c='#ffe08a')=>`<circle cx="${x}" cy="${y}" r="${r+10}" fill="${c}" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const S={
+  house:()=>sky('#ff9a6b','#ffd5a8')+sun(250,70,26)+sea(122)+`<g fill="#7a5230"><rect x="98" y="106" width="5" height="34"/><rect x="150" y="106" width="5" height="34"/><rect x="205" y="106" width="5" height="34"/></g><rect x="88" y="58" width="130" height="50" fill="#f6f1e7"/><rect x="88" y="58" width="40" height="50" fill="#fff" opacity=".5"/><path d="M78 60 L153 26 L228 60Z" fill="#3fa7a3"/><path d="M153 26 L228 60 L190 60Z" fill="#000" opacity=".12"/><g fill="#7fd0e6"><rect x="102" y="70" width="18" height="16"/><rect x="132" y="70" width="18" height="16"/><rect x="182" y="70" width="22" height="34" fill="#8a5a2b"/></g><g stroke="#fff" stroke-width="2"><line x1="84" y1="98" x2="222" y2="98"/><line x1="84" y1="106" x2="222" y2="106"/></g><rect x="210" y="118" width="100" height="6" fill="#8a5a2b"/><g transform="translate(272 134)"><path d="M-22 0 L22 0 L16 10 L-16 10Z" fill="#fff"/><rect x="-6" y="-8" width="14" height="8" fill="#3fa7a3"/></g>`+P(40,124,1)+P(62,128,.8)+`<rect x="0" y="120" width="90" height="8" fill="#e7c98a"/>`,
+  cottage:()=>sky('#7fdcff','#e9fbff')+sun(270,40,16,'#fff3b0')+`<rect y="128" width="320" height="52" fill="#8fd16b"/><path d="M0 128 Q160 116 320 128 L320 180 L0 180Z" fill="#7cc35a"/><rect x="100" y="70" width="120" height="62" fill="#ffc1cc"/><path d="M90 72 L160 36 L230 72Z" fill="#fff4f6"/><path d="M160 36 L230 72 L196 72Z" fill="#000" opacity=".08"/><g fill="#9fe0f5"><rect x="114" y="84" width="22" height="18" stroke="#fff" stroke-width="3"/><rect x="184" y="84" width="22" height="18" stroke="#fff" stroke-width="3"/></g><rect x="150" y="98" width="20" height="34" fill="#ff8fa3"/><rect x="246" y="104" width="4" height="28" fill="#8a5a2b"/><rect x="238" y="96" width="20" height="12" rx="3" fill="#3fa7a3"/><g transform="translate(60 150)"><rect x="-6" y="-26" width="8" height="10" rx="2" fill="#8a5a2b"/><path d="M-4 -20 L-1 -38" stroke="#8a5a2b" stroke-width="3"/><path d="M-4 -38 L6 -40 L5 -36 L-3 -34Z" fill="#c77d2e"/></g>`+P(30,140,.9)+P(290,140,1),
+  scooter:()=>S.cottage()+`<g transform="translate(250 150)"><rect x="-26" y="-14" width="44" height="12" rx="5" fill="#e63946"/><rect x="8" y="-34" width="4" height="22" fill="#555"/><rect x="2" y="-36" width="16" height="4" rx="2" fill="#333"/><rect x="-24" y="-30" width="16" height="16" rx="3" fill="#333"/><circle cx="-16" cy="0" r="6" fill="#222"/><circle cx="12" cy="0" r="6" fill="#222"/></g>`,
+  shop:()=>sky('#8fe3ff','#fff1d6')+`<rect y="140" width="320" height="40" fill="#d9d2c5"/><rect x="60" y="40" width="200" height="104" fill="#2fb6b0"/><rect x="60" y="40" width="70" height="104" fill="#fff" opacity=".12"/><rect x="90" y="48" width="140" height="22" rx="4" fill="#fff8e6"/><g transform="translate(160 59)" fill="none" stroke="#d92a4b" stroke-width="2.5"><circle cy="-5" r="3"/><path d="M0 -2 V8 M-8 2 Q0 12 8 2 M-5 0 H5"/></g><g>${Array.from({length:10},(_,i)=>`<path d="M${60+i*20} 74 h20 v14 q-10 8 -20 0Z" fill="${i%2?'#fff':'#ff4d6a'}"/>`).join('')}</g><rect x="80" y="96" width="70" height="44" fill="#bfeefa" stroke="#fff" stroke-width="3"/><rect x="176" y="96" width="30" height="48" fill="#7a5230"/><path d="M98 112 q17 18 34 0" stroke="#ffc23d" stroke-width="2.5" fill="none"/><circle cx="115" cy="122" r="4" fill="#ffc23d"/><circle cx="120" cy="118" r="2" fill="#fff"/>`+P(30,150,1)+P(292,150,.9),
+  shops:()=>sky('#8fe3ff','#fff1d6')+`<rect y="140" width="320" height="40" fill="#d9d2c5"/>`+[[20,'#ff8fa3','#fff'],[120,'#ffd166','#2fb6b0'],[220,'#7fd6ff','#ff4d6a']].map(([x,c,a])=>`<rect x="${x}" y="60" width="90" height="84" fill="${c}"/><rect x="${x}" y="60" width="30" height="84" fill="#fff" opacity=".15"/>${Array.from({length:5},(_,i)=>`<path d="M${x+i*18} 80 h18 v10 q-9 6 -18 0Z" fill="${i%2?'#fff':a}"/>`).join('')}<rect x="${x+10}" y="98" width="40" height="34" fill="#bfeefa" stroke="#fff" stroke-width="2"/><rect x="${x+58}" y="100" width="22" height="44" fill="#7a5230"/><rect x="${x+14}" y="66" width="62" height="10" rx="2" fill="#fff"/>`).join('')+`<g transform="translate(64 132)"><path d="M-10 0 L-6 -16 H8 L12 0Z" fill="#fff" stroke="#bbb"/><circle cx="-2" cy="-18" r="4" fill="#ff4d6a"/><circle cx="4" cy="-20" r="4" fill="#ffc23d"/></g>`,
+  swamp:()=>sky('#b8d99a','#e8f2c4')+sun(60,50,18,'#fff7c2')+`<rect y="118" width="320" height="62" fill="#3e6b57"/><g stroke="#9ccfa8" stroke-opacity=".5"><path d="M10 140 h40 M120 152 h60 M220 136 h50"/></g>`+[[30,118,1],[80,116,.8],[260,120,1.1],[300,114,.7]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 0 L-2 -60 L2 -60 L4 0 L8 6 L-8 6Z" fill="#5a4632"/><ellipse cx="0" cy="-64" rx="22" ry="12" fill="#4f7d3e"/><ellipse cx="-8" cy="-74" rx="14" ry="9" fill="#5f9149"/><path d="M-14 -58 v14 M10 -60 v18" stroke="#9db38a" stroke-width="2"/></g>`).join('')+`<g fill="#6b4a2e"><rect x="128" y="104" width="4" height="30"/><rect x="196" y="104" width="4" height="30"/></g><rect x="120" y="70" width="88" height="38" fill="#a7825a"/><path d="M112 72 L164 50 L216 72Z" fill="#9aa5ad"/><rect x="136" y="82" width="16" height="14" fill="#2a3a30"/><rect x="170" y="80" width="18" height="28" fill="#5a3e26"/><rect x="186" y="82" width="6" height="6" rx="1" fill="#ffc23d"/><path d="M200 50 v-20 M192 34 a12 6 0 0 0 16 0" stroke="#ccc" stroke-width="2" fill="none"/><g transform="translate(230 150)"><ellipse rx="14" ry="8" fill="#e85d3c"/><path d="M-12 -4 l-10 -8 l4 -2 l8 6 M12 -4 l10 -8 l-4 -2 l-8 6" fill="#e85d3c" stroke="#e85d3c" stroke-width="3"/><circle cx="-4" cy="-6" r="2" fill="#fff"/><circle cx="4" cy="-6" r="2" fill="#fff"/></g>`,
+  motel:()=>sky('#ff9e6d','#7b5aa6')+sun(80,92,22,'#ffd08a')+`<rect y="132" width="320" height="48" fill="#5c5a63"/><g stroke="#fff" stroke-opacity=".5" stroke-width="2"><path d="M40 160 h20 M110 160 h20 M180 160 h20 M250 160 h20"/></g><rect x="110" y="74" width="200" height="60" fill="#f3e2c7"/><rect x="104" y="68" width="212" height="8" fill="#c7643b"/>${Array.from({length:5},(_,i)=>`<rect x="${122+i*38}" y="90" width="18" height="44" fill="${i===1?'#3d2a1e':'#4f8fa3'}"/>${i===1?`<g stroke="#b88a55" stroke-width="5"><path d="M158 96 l22 12 M158 114 l22 -8 M158 126 l22 4"/></g>`:''}`).join('')}<rect x="46" y="40" width="6" height="94" fill="#555"/><g transform="translate(49 46)"><rect x="-34" y="-20" width="68" height="34" rx="4" fill="#ff8a1f"/>${Array.from({length:6},(_,i)=>`<path d="M${-30+i*12} -20 l6 0 l-8 34 l-6 0Z" fill="#1d1418"/>`).join('')}<rect x="-26" y="-10" width="52" height="14" rx="2" fill="#fff"/><text y="1" text-anchor="middle" style="font:700 10px Inter,sans-serif;letter-spacing:2px" fill="#1d1418">MOTEL</text></g>`,
+  bar:()=>sky('#1e1a3d','#4b3a7a')+Array.from({length:18},(_,i)=>`<circle cx="${(i*53)%320}" cy="${(i*37)%70+8}" r="1.2" fill="#fff" opacity=".8"/>`).join('')+`<circle cx="270" cy="34" r="14" fill="#fff6d0"/><rect y="132" width="320" height="48" fill="#2f2b3a"/><rect x="70" y="72" width="170" height="64" fill="#6b4a2e"/><g stroke="#5a3e26" stroke-width="2">${Array.from({length:7},(_,i)=>`<line x1="70" y1="${80+i*9}" x2="240" y2="${80+i*9}"/>`).join('')}</g><path d="M60 74 L155 46 L250 74Z" fill="#3b2a20"/><rect x="88" y="92" width="34" height="24" fill="#ffd166" opacity=".9"/><rect x="186" y="94" width="26" height="42" fill="#2a1e16"/><rect x="138" y="96" width="16" height="20" fill="#fff"/><g stroke="#999" stroke-width="1"><path d="M141 101 h10 M141 105 h10 M141 109 h7"/></g><text x="155" y="66" text-anchor="middle" style="font:700 15px Inter,sans-serif;letter-spacing:3px" fill="#ff5ea8" filter="drop-shadow(0 0 4px #ff5ea8)">BAR</text><g transform="translate(270 150)"><rect x="-34" y="-16" width="68" height="16" rx="4" fill="#3fa7a3"/><rect x="-30" y="-28" width="28" height="14" rx="3" fill="#3fa7a3"/><rect x="-26" y="-25" width="20" height="9" fill="#9fe0f5"/><circle cx="-20" cy="0" r="7" fill="#111"/><circle cx="20" cy="0" r="7" fill="#111"/></g>`,
+  heli:()=>sky('#7fdcff','#e6fbff')+sun(60,40,16,'#fff3b0')+sea(110)+`<rect x="70" y="112" width="250" height="14" fill="#a7825a"/><g fill="#7a5230">${Array.from({length:6},(_,i)=>`<rect x="${80+i*42}" y="124" width="5" height="40"/>`).join('')}</g><circle cx="200" cy="112" r="34" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><text x="200" y="117" text-anchor="middle" style="font:700 14px Inter,sans-serif" fill="#fff" opacity=".8">H</text><g transform="translate(200 86)"><ellipse rx="28" ry="15" fill="#e63946"/><ellipse cx="10" cy="-3" rx="13" ry="9" fill="#9fe0f5"/><path d="M-24 -2 L-80 -6 L-80 2 L-24 6Z" fill="#e63946"/><path d="M-82 -14 L-74 -14 L-76 6 L-82 6Z" fill="#c1121f"/><rect x="-2" y="-22" width="4" height="8" fill="#333"/><rect x="-70" y="-25" width="140" height="3" rx="1.5" fill="#333"/><path d="M-16 14 L-22 24 M16 14 L22 24 M-30 24 H30" stroke="#333" stroke-width="3"/></g>`,
+  jet:()=>sky('#9fd8ff','#eaf6ff')+`<rect y="110" width="320" height="70" fill="#a8c78a"/><path d="M0 150 L320 120 L320 168 L0 180Z" fill="#6b6a73"/><g stroke="#fff" stroke-width="3" stroke-dasharray="14 12"><path d="M0 163 L320 144"/></g><path d="M200 112 a50 40 0 0 1 100 0Z" fill="#8a8f99"/><path d="M200 112 a50 40 0 0 1 50 -40 v40Z" fill="#fff" opacity=".15"/><rect x="236" y="92" width="28" height="20" fill="#3d4049"/><rect x="40" y="50" width="12" height="62" fill="#bbb"/><rect x="30" y="38" width="32" height="16" fill="#3d4049"/><rect x="33" y="41" width="26" height="8" fill="#9fe0f5"/><g transform="translate(150 132) rotate(-5)"><path d="M-60 0 L40 -4 L60 0 L40 4Z" fill="#7d8796"/><path d="M-10 -2 L-30 -30 L-18 -30 L14 -2Z" fill="#6b7482"/><path d="M-10 2 L-30 30 L-18 30 L14 2Z" fill="#6b7482"/><path d="M-56 -1 L-66 -18 L-58 -18 L-46 -1Z" fill="#6b7482"/><ellipse cx="34" cy="-2" rx="10" ry="3" fill="#2a3a4a"/></g>`,
+  wreck:()=>`<linearGradient id="${u}u" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bc0cc"/><stop offset="1" stop-color="#083a5c"/></linearGradient><rect width="320" height="180" fill="url(#${u}u)"/><g fill="#fff" opacity=".1"><path d="M60 0 L90 0 L40 180 L10 180Z"/><path d="M170 0 L190 0 L150 180 L130 180Z"/></g><path d="M0 160 Q160 140 320 160 L320 180 L0 180Z" fill="#d9c08a"/><g transform="translate(170 140) rotate(-12)"><path d="M-90 0 L80 0 L60 30 L-70 30Z" fill="#5a3e26"/><path d="M-90 0 L80 0 L76 8 L-86 8Z" fill="#7a5230"/><rect x="-10" y="-70" width="5" height="70" fill="#5a3e26"/><path d="M-5 -66 L30 -40 L-5 -30Z" fill="#cfc4a8" opacity=".6"/></g><g transform="translate(250 154)"><rect x="-12" y="-10" width="24" height="14" fill="#8a5a2b"/><path d="M-12 -10 Q0 -20 12 -10" fill="#a06a35"/><circle cx="0" cy="-4" r="2.5" fill="#ffc23d"/></g><g fill="none" stroke="#fff" stroke-opacity=".7">${[[70,90,4],[76,70,3],[72,52,2.5],[240,60,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g><g transform="translate(70 110)"><ellipse rx="16" ry="6" fill="#1d1418"/><circle cx="16" cy="-2" r="5" fill="#ffc23d"/><path d="M-16 0 l-12 -6 M-16 2 l-12 6" stroke="#1d1418" stroke-width="3"/></g><g fill="#ffc23d"><path d="M270 100 l10 -5 v10Z"/><ellipse cx="262" cy="100" rx="9" ry="5"/></g>`,
+  fishing:()=>sky('#7fdcff','#e6fbff')+sea(112)+`<rect y="100" width="150" height="20" fill="#9ccf6b"/><g transform="translate(66 92)"><rect x="-46" y="-30" width="92" height="34" rx="8" fill="#f8f8f8" stroke="#ccc"/><rect x="-46" y="-12" width="92" height="7" fill="#e63946"/><rect x="-34" y="-24" width="16" height="10" fill="#9fe0f5"/><rect x="20" y="-24" width="14" height="26" fill="#ccc"/><circle cx="-20" cy="6" r="6" fill="#333"/></g><g transform="translate(232 98)"><path d="M-40 0 L30 0 L40 -6 L30 -10 L-30 -10Z" fill="#fff"/><path d="M-10 -10 L-20 -34 L-8 -34 L6 -10Z" fill="#ffc23d"/><path d="M-36 -10 L-44 -24 L-36 -24 L-28 -10Z" fill="#ffc23d"/><rect x="18" y="-14" width="10" height="5" fill="#9fe0f5"/><path d="M-26 0 L-30 10 M20 0 L24 10 M-44 12 H40" stroke="#555" stroke-width="2.5"/></g>`,
+  car:()=>sky('#ff9e6d','#ffd5a8')+sun(260,60,20)+`<rect y="130" width="320" height="50" fill="#5c5a63"/><g transform="translate(150 132)"><path d="M-80 0 L-80 -26 L-50 -28 L-30 -50 L30 -50 L50 -28 L80 -24 L80 0Z" fill="#3d7fbf"/><path d="M-26 -46 L-12 -30 L20 -30 L26 -46Z" fill="#9fe0f5"/><path d="M80 -24 L112 -64 L118 -60 L86 -20Z" fill="#2f6aa3"/><rect x="58" y="-24" width="22" height="18" fill="#1d1418"/><g transform="translate(68 -18) rotate(-10)"><rect x="-8" y="-3" width="16" height="5" fill="#bbb"/><rect x="-8" y="0" width="5" height="8" fill="#8a5a2b"/></g><circle cx="69" cy="-22" r="10" fill="#ffc23d" opacity=".35"/><circle cx="-50" cy="0" r="12" fill="#1d1418"/><circle cx="50" cy="0" r="12" fill="#1d1418"/><circle cx="-50" cy="0" r="5" fill="#bbb"/><circle cx="50" cy="0" r="5" fill="#bbb"/></g>`,
+  beach:()=>sky('#7fdcff','#e6fbff')+sun(270,40,16,'#fff3b0')+sea(86)+`<path d="M0 120 Q120 100 320 126 L320 180 L0 180Z" fill="#ffe1a0"/><path d="M0 120 Q120 100 320 126" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/><g transform="translate(150 140)"><rect x="-30" y="-14" width="26" height="16" rx="2" fill="#f2f2f2" stroke="#bbb"/><rect x="-2" y="-12" width="26" height="16" rx="2" fill="#e8e8e8" stroke="#bbb" transform="rotate(8)"/><rect x="-16" y="-28" width="26" height="16" rx="2" fill="#f7f7f7" stroke="#bbb" transform="rotate(-6)"/><path d="M-30 -6 h26 M-2 -4 h26" stroke="#ccc"/></g><g transform="translate(240 152)"><rect x="-26" y="-14" width="52" height="22" rx="10" fill="#2f2b3a"/><path d="M-10 -14 q10 -12 20 0" stroke="#2f2b3a" stroke-width="4" fill="none"/></g>`+P(40,150,1),
+  starlet:()=>sky('#1b1640','#5a3f8c')+Array.from({length:16},(_,i)=>`<circle cx="${(i*61)%320}" cy="${(i*29)%60+8}" r="1.2" fill="#fff" opacity=".8"/>`).join('')+`<rect y="136" width="320" height="44" fill="#2a2633"/><g stroke="#fff" stroke-opacity=".4" stroke-width="2"><path d="M140 160 h20 M210 160 h20 M280 160 h20"/></g><rect x="110" y="66" width="210" height="72" fill="#efe1c9"/><rect x="104" y="60" width="222" height="8" fill="#3fa7a3"/><rect x="104" y="98" width="222" height="5" fill="#3fa7a3"/>${Array.from({length:5},(_,i)=>`<rect x="${122+i*40}" y="72" width="16" height="22" fill="#4f8fa3"/><rect x="${122+i*40}" y="106" width="16" height="30" fill="${i===2?'#ffd166':'#8a5a2b'}"/>`).join('')}<rect x="46" y="54" width="6" height="84" fill="#555"/><g transform="translate(49 50)"><rect x="-40" y="-26" width="80" height="40" rx="8" fill="#1d1418" stroke="#7fd6ff" stroke-width="2.5" style="filter:drop-shadow(0 0 4px #7fd6ff)"/><text y="-2" text-anchor="middle" style="font:italic 700 15px Georgia,serif" fill="#ff7eb6" filter="drop-shadow(0 0 4px #ff5ea8)">Starlet</text><text y="9" text-anchor="middle" style="font:700 7px Inter,sans-serif;letter-spacing:2px" fill="#7fd6ff">MOTEL</text></g><g transform="translate(250 148)"><ellipse rx="7" ry="4" fill="#f2a65a"/><circle cx="7" cy="-3" r="3.5" fill="#f2a65a"/><path d="M5 -6 l1 -3 l2 2 M9 -6 l1 -3 l1 3" fill="#f2a65a"/><path d="M-7 -1 q-6 -6 -3 -10" stroke="#f2a65a" stroke-width="2" fill="none"/></g>`,
+  pool:()=>sky('#20163a','#3a2160')+`<ellipse cx="160" cy="40" rx="70" ry="10" fill="#ffd166" opacity=".25"/><path d="M140 0 v18 M180 0 v18" stroke="#444" stroke-width="2"/><rect x="120" y="16" width="80" height="12" rx="3" fill="#3fa7a3"/><path d="M60 180 L90 70 L230 70 L260 180Z" fill="#6b3f22"/><path d="M76 168 L100 82 L220 82 L244 168Z" fill="#1f8a5c"/><path d="M100 82 L220 82 L216 96 L104 96Z" fill="#fff" opacity=".08"/>${[[150,120,'#ffd166'],[165,126,'#e63946'],[158,134,'#1d1418'],[172,114,'#3d7fbf'],[142,128,'#9b5de5'],[180,132,'#f77f00'],[120,150,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/><circle cx="${x-2}" cy="${y-2}" r="1.6" fill="#fff" opacity=".7"/>`).join('')}<path d="M40 176 L118 152" stroke="#d9b38c" stroke-width="5" stroke-linecap="round"/><text x="286" y="60" text-anchor="middle" style="font:700 13px Inter,sans-serif;letter-spacing:2px" fill="#ff5ea8" filter="drop-shadow(0 0 4px #ff5ea8)">POOL</text>`,
+  kirk:()=>sky('#0f1a2e','#26405a')+`<circle cx="60" cy="34" r="14" fill="#fff6d0"/><rect y="124" width="320" height="56" fill="#1d3a40"/><path d="M200 40 L120 160 L250 160Z" fill="#fff6c2" opacity=".22"/>`+[[30,124,1],[90,128,.8],[290,126,1.1]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 0 L-2 -60 L2 -60 L4 0 L8 6 L-8 6Z" fill="#1c2a24"/><ellipse cx="0" cy="-64" rx="22" ry="12" fill="#213a2c"/></g>`).join('')+`<g transform="translate(200 40)"><ellipse rx="26" ry="13" fill="#3a4a5c"/><ellipse cx="9" cy="-2" rx="11" ry="8" fill="#9fe0f5" opacity=".7"/><path d="M-22 -2 L-70 -6 L-70 2 L-22 6Z" fill="#3a4a5c"/><rect x="-62" y="-22" width="124" height="3" fill="#222"/><circle cx="0" cy="12" r="4" fill="#fff6c2"/></g><g transform="translate(186 150)"><path d="M-10 6 C-12 -10 -8 -22 0 -26 C8 -22 12 -10 10 6Z" fill="#4a3526"/><circle cy="-30" r="7" fill="#4a3526"/><circle cx="-2" cy="-31" r="1.2" fill="#ffd166"/><circle cx="3" cy="-31" r="1.2" fill="#ffd166"/></g>`,
+  hunt:()=>sky('#bfe6ff','#eef8ff')+`<path d="M0 110 L60 60 L120 100 L190 50 L260 96 L320 70 L320 180 L0 180Z" fill="#8fbf7a"/><rect y="130" width="320" height="50" fill="#6fa35a"/>`+[[30,130],[60,126],[270,132],[300,128]].map(([x,y])=>`<path d="M${x} ${y} l-14 0 l14 -40 l14 40Z" fill="#2f6b3a"/>`).join('')+`<g transform="translate(180 128)"><ellipse rx="22" ry="11" fill="#9c6b3f"/><path d="M-14 6 v20 M-6 8 v18 M8 8 v18 M16 6 v20" stroke="#9c6b3f" stroke-width="4"/><path d="M18 -6 l10 -14 l6 4 l-6 12Z" fill="#9c6b3f"/><path d="M30 -20 l-4 -12 M30 -20 l6 -12 M26 -26 l-6 -4" stroke="#6b4a2e" stroke-width="2"/></g><g transform="translate(90 70)"><rect x="-22" y="-28" width="44" height="56" rx="4" fill="#fff" stroke="#1d1418" stroke-width="2"/><circle r="12" fill="none" stroke="#e63946" stroke-width="2.5"/><path d="M-16 0 h32 M0 -16 v32" stroke="#e63946" stroke-width="1.5"/></g>`,
+  farm:()=>sky('#9fd8ff','#fff1d6')+`<rect y="120" width="320" height="60" fill="#d9c27a"/>${Array.from({length:8},(_,i)=>`<path d="M${i*44-20} 180 L${150} 120" stroke="#b9a35c" stroke-width="2"/>`).join('')}<rect x="40" y="70" width="80" height="56" fill="#c0392b"/><path d="M32 72 L80 40 L128 72Z" fill="#8e2a20"/><rect x="66" y="94" width="28" height="32" fill="#fff"/><path d="M66 94 L94 126 M94 94 L66 126" stroke="#c0392b" stroke-width="3"/><g transform="translate(230 60) rotate(-6)"><path d="M-40 0 L30 0 L40 -5 L30 -9 L-30 -9Z" fill="#ffc23d"/><path d="M-6 -9 L-14 -30 L-2 -30 L8 -9Z" fill="#ffc23d"/><path d="M-6 0 L-14 20 L-2 20 L8 0Z" fill="#e6a700"/><circle cx="40" cy="-4" r="3" fill="#333"/></g><path d="M190 64 q-30 10 -60 4" stroke="#fff" stroke-width="5" opacity=".6" fill="none"/>`,
+  vice:()=>sky('#ff6f91','#ffc46b')+sun(160,96,34,'#fff1a8')+`<g fill="#3d2f5c">${[[60,40,60],[90,30,74],[118,36,52],[200,34,70],[232,28,58],[262,40,48]].map(([x,w,h])=>`<rect x="${x}" y="${110-h}" width="${w}" height="${h}"/>`).join('')}</g><rect y="110" width="320" height="70" fill="#6b4c9a"/><path d="M120 180 L156 110 L164 110 L200 180Z" fill="#3d3550"/><path d="M160 112 v8 M160 128 v12 M160 150 v18" stroke="#ffd166" stroke-width="3"/><g transform="translate(262 120)"><rect x="-3" y="0" width="6" height="40" fill="#555"/><rect x="-40" y="-26" width="80" height="28" rx="4" fill="#1f8a5c" stroke="#fff" stroke-width="2"/><text y="-8" text-anchor="middle" style="font:700 10px Inter,sans-serif" fill="#fff">VICE CITY →</text></g>`+P(30,156,1),
+  zen:()=>sky('#ffb59e','#ffe8c7')+sun(230,74,26,'#fff1b8')+`<path d="M0 116 L70 84 L130 108 L200 70 L270 104 L320 90 L320 180 L0 180Z" fill="#c98a6b" opacity=".55"/><rect y="128" width="320" height="52" fill="#8a6a4f"/><path d="M0 128 H320" stroke="#a07c5c" stroke-width="3"/><ellipse cx="160" cy="150" rx="70" ry="12" fill="#3fa7a3"/><g transform="translate(160 146)"><ellipse cx="0" cy="0" rx="26" ry="7" fill="#2a2633"/><path d="M-10 -2 C-12 -20 -8 -34 0 -36 C8 -34 12 -20 10 -2Z" fill="#2a2633"/><circle cy="-44" r="8" fill="#2a2633"/><path d="M-10 -24 L-24 -8 M10 -24 L24 -8" stroke="#2a2633" stroke-width="5" stroke-linecap="round"/></g>${[[96,148],[226,148],[112,160],[210,160]].map(([x,y])=>`<rect x="${x-3}" y="${y-10}" width="6" height="10" fill="#fff6e0"/><ellipse cx="${x}" cy="${y-14}" rx="2.5" ry="4" fill="#ffc23d"/><circle cx="${x}" cy="${y-14}" r="7" fill="#ffc23d" opacity=".25"/>`).join('')}`,
+  compass:()=>`<rect width="320" height="180" fill="#f3e3c3"/><g stroke="#d9c39a" stroke-width="1">${Array.from({length:9},(_,i)=>`<path d="M${i*40} 0 V180 M0 ${i*24} H320"/>`).join('')}</g><path d="M30 140 C80 110 120 150 170 120 S260 70 300 90" stroke="#d92a4b" stroke-width="3" stroke-dasharray="8 6" fill="none"/><g transform="translate(160 90)"><circle r="46" fill="#fff" stroke="#1d1418" stroke-width="3"/><path d="M0 -40 L9 0 L0 40 L-9 0Z" fill="#1d1418"/><path d="M0 -40 L9 0 L-9 0Z" fill="#ff4d6a"/><circle r="4" fill="#ffc23d"/></g><text x="270" y="60" style="font:400 40px Anton,Impact,sans-serif" fill="#ff4d6a">?</text>`,
+  sunset:()=>sky('#ff6f91','#ffc46b')+sun(160,96,34,'#fff1a8')+`<rect y="110" width="320" height="70" fill="#6b4c9a"/><path d="M120 180 L156 110 L164 110 L200 180Z" fill="#3d3550"/><path d="M160 112 v8 M160 128 v12 M160 150 v18" stroke="#ffd166" stroke-width="3"/><g transform="translate(250 96)"><rect x="-3" y="0" width="6" height="40" fill="#555"/><rect x="-42" y="-30" width="84" height="32" rx="4" fill="#ffc23d" stroke="#1d1418" stroke-width="2"/><text y="-17" text-anchor="middle" style="font:700 8.5px Inter,sans-serif" fill="#1d1418">POINT OF</text><text y="-6" text-anchor="middle" style="font:700 8.5px Inter,sans-serif" fill="#1d1418">NO RETURN</text></g>`+P(40,150,1)+P(70,156,.8)};
+  return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(S[kind]||S.compass)()}</svg>`;
+}
+
+/* ---------- screenshots in IndexedDB ---------- */
+const mem={};let db=null;
+const dbp=new Promise(res=>{try{const r=indexedDB.open('gta6ch1',1);r.onupgradeneeded=()=>r.result.createObjectStore('shots');r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
+const getShot=async id=>{await dbp;if(!db)return mem[id];return new Promise(res=>{try{const q=db.transaction('shots').objectStore('shots').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>res(mem[id])}catch(e){res(mem[id])}})};
+const putShot=async(id,v)=>{mem[id]=v;await dbp;if(!db)return;try{const s=db.transaction('shots','readwrite').objectStore('shots');v?s.put(v,id):s.delete(id)}catch(e){}};
+const shrink=file=>new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1280/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.85))};im.onerror=()=>{URL.revokeObjectURL(url);rej()};im.src=url});
+const paintScene=async g=>{const box=document.getElementById('sc-'+g.id),bar=document.getElementById('sb-'+g.id);const v=await getShot(g.id);
+  box.innerHTML=v?`<img src="${v}" alt="Your screenshot of ${esc(g.name)}"><span class="tagline">Your screenshot</span>`:art(g,16/9);
+  bar.innerHTML=`<label class="filebtn">${v?'Replace screenshot':(PERSON[g.id]?'Add a screenshot of '+PERSON[g.id]:'Add your screenshot')}<input type="file" accept="image/*" data-shot="${g.id}"></label>${v?`<button data-rm="${g.id}">Remove</button>`:''}`};
+
+
+const RW=600,RH=600*2190/1600;
+let mode='sketch',realImg=null;
+const realXY=g=>{const p=pct(g);return p?[p[0]*RW/100,p[1]*RH/100]:null};
+const art=(g,ratio)=>{const p=realImg?realXY(g):null;
+  if(p){const w=170,h=w/ratio,x=Math.max(0,Math.min(RW-w,p[0]-w/2)),y=Math.max(0,Math.min(RH-h,p[1]-h/2));
+    return `<svg class="crop" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${realImg}" width="${RW}" height="${RH.toFixed(1)}" preserveAspectRatio="none"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="13" fill="none" stroke="${col(g)}" stroke-width="3" opacity=".75"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="6.5" fill="${col(g)}" stroke="#fff" stroke-width="2.2"/></svg><span class="tagline">Official map${g.rpx!=null&&g.px==null?' · approx.':''}</span>`}
+  if(!pct(g)&&SCN[g.id])return scene(SCN[g.id])+`<span class="tagline">Illustration</span>`;
+  return `<div class="plain" style="--c:${col(g)}"><b>${esc(g.n)}</b><small>${pct(g)?(realImg?'':'Load the official map to see this spot'):'No fixed spot'}</small></div>`};
+
+/* ---------- state ---------- */
+const st={sc:2,tab:'today',f:'all'};
+{const v=ls('sc');if(v!==null&&/^[012]$/.test(v))st.sc=+v;const f=ls('f');if(f)st.f=f}
+const inScope=g=>g.ch===st.sc;
+const scopeStops=()=>STOPS.filter(inScope);
+const scopeName=()=>st.sc===0?'Free roam':'Chapter '+st.sc;
+
+const INTRO={1:'Everything to get before you start <b>“Tourist Trap”</b>, the point of no return. Once it starts you can’t free roam until the chapter ends, and Jason loses the Key Lento house, his car and his cash. Only money in BuckMe Family Savings (up to $5,000), guns you own and unique guns carry over.',
+ 2:'Everything to get before you start <b>“Checking Out”</b> (on the map as “Move to Vice City”). It ends the chapter and the Starlet Motel stops being your home. Unlike Chapter 1, you keep your cash, bank balance and registered cars.',
+ 0:'Free guns, rare cars and Easter eggs that stay in the world, so they never lock you out. Some only open up in a later chapter: those are tagged “From Chapter 3” and so on, and sorted to the bottom. You’re in Chapter 2, so everything tagged “Available now” you can get today.'};
+let collapsed=new Set();{try{collapsed=new Set(JSON.parse(ls('closed')||'[]'))}catch(_){}}
+const saveClosed=()=>ls('closed',JSON.stringify([...collapsed]));
+/* ---------- rows ---------- */
+const play='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="3" width="14" height="10" rx="3" fill="currentColor"/><path d="M6.5 5.8v4.4L10.3 8z" fill="#120f1f"/></svg>';
+const yt=(i,g)=>'https://www.youtube.com/results?search_query='+encodeURIComponent('GTA 6 '+(i[1]+' '+(g.short||g.name)).replace(/[“”"']/g,''));
+const row=(i,opts={})=>{const [k,t,d,tag,m,type]=i,g=i._g,s=status(i);
+  const chips=`<span class="chips">${s?`<span class="chip ${s[1]}">${esc(s[0])}</span>`:''}${m?'<span class="chip ms">Missable</span>':''}<span class="chip">${esc(tag)}</span></span>`;
+  const where=opts.where?`<span class="where">${esc(g.name)}</span>`:'';
+  const body=opts.compact?'':`<span class="desc">${rich(d)}</span><a class="vid" href="${yt(i,g)}" target="_blank" rel="noopener">${play}Watch how</a>`;
+  const cl=`${m?'miss ':''}${isDone(i)?'done ':''}${s&&s[1]==='lock'?'locked ':''}${type==='dual'?'dual':''}`;
+  if(type==='dual')return `<li data-k="${k}" class="${cl}"><div class="it"><span></span><div><span class="t">${esc(t)}</span>${where}${chips}${body}<div class="duo"><label><input type="checkbox" data-k="${k}-j" ${done[k+'-j']?'checked':''}>Jason</label><label><input type="checkbox" data-k="${k}-l" ${done[k+'-l']?'checked':''}>Lucia</label></div></div></div></li>`;
+  return `<li data-k="${k}" class="${cl}"><label class="it"><input type="checkbox" data-k="${k}" ${done[k]?'checked':''}><span><span class="t">${esc(t)}</span>${where}${chips}${body}</span></label></li>`};
+const cnt=(items)=>{const u=items.flatMap(units);return[u.filter(k=>done[k]).length,u.length]};
+
+/* ---------- today ---------- */
+const warnIc='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 2.8 18 17H2L10 2.8Z"/><path d="M10 8v4M10 14.6v.1"/></svg>';
+function drawToday(){const S=scopeStops(),all=S.flatMap(g=>g.items),[n,t]=cnt(all);
+  let h='';
+  if(MIS[st.sc]){const M=MIS[st.sc],nx=M[last2];
+    h+=`<div class="widget"><small>${nx?'Next mission':'Chapter 2 done'}</small><div class="next wide">${esc(nx||'Head to Vice City')}</div>
+      <div class="bar"><i style="width:${(last2/M.length*100).toFixed(0)}%"></i></div><div class="meta2"><span>Mission ${Math.min(last2+1,M.length)} of ${M.length}</span><span>${n} of ${t} items</span></div>
+      <ol class="steps" id="steps">${M.map((m,ix)=>{const k=ix+1,c=k<=last2?'d':k===last2+1?'n':'';return `<li><button data-m="${k}" class="${c}"><small>${k<=last2?'Done':k===last2+1?'Next up':'Mission '+k}</small><span>${esc(m)}</span></button></li>`}).join('')}</ol></div>
+      <p class="lead" style="margin-top:10px">Finished a mission? Tap it above. Behind on Payments, Slam Dunk and Daily Driver can come in any order.</p>`;
+    const warn=all.filter(i=>DUR[i[0]]>last2&&DUR[i[0]]<=last2+2&&!isDone(i));
+    for(const i of warn)h+=`<div class="warn">${warnIc}<span>Coming up: during ${esc(M[DUR[i[0]]-1])}, grab ${esc(i[1])}.</span></div>`;
+  }else{
+    h+=`<h1 class="wide">${st.sc===0?'Free roam':'Chapter 1'}</h1><p class="lead">${INTRO[st.sc]}</p><p class="lead"><b>${n} of ${t}</b> done.</p>`;
+  }
+  const now=all.filter(i=>availNow(i)&&!isDone(i));
+  h+=`<h2 class="wide">${MIS[st.sc]?'Grab now':'Still to find'}</h2>`;
+  h+=now.length?`<ul class="list">${now.map(i=>row(i,{where:1})).join('')}</ul>`:`<div class="empty"><b>Nothing waiting</b>Everything you can do right now is done.</div>`;
+  if(MIS[st.sc]){const soon=all.filter(i=>!availNow(i)&&!isDone(i)&&aft(i)<99).slice(0,6);
+    if(soon.length)h+=`<h2 class="wide">Coming up</h2><ul class="list">${soon.map(i=>row(i,{where:1,compact:1})).join('')}</ul>`}
+  $('v-today').innerHTML=h;
+  const cur=$('v-today').querySelector('.steps .n');if(cur)requestAnimationFrame(()=>cur.scrollIntoView({block:'nearest',inline:'center'}));
+}
+
+/* ---------- list ---------- */
+function drawList(){const S=scopeStops();
+  $('lt').textContent=scopeName();
+  $('lsub').innerHTML=INTRO[st.sc]+(st.sc===2?' Sorted by when each thing unlocks.':'');
+  for(const b of $('filter').querySelectorAll('[data-f]'))b.setAttribute('aria-pressed',b.dataset.f===st.f);
+  const keep=i=>st.f==='miss'?i[4]:st.f==='todo'?!isDone(i):st.f==='now'?availNow(i)&&!isDone(i):true;
+  let h='';
+  for(const g of S){const its=g.items.filter(keep);if(!its.length)continue;const[c,t]=cnt(g.items),full=t&&c===t;
+    h+=`<details class="stop" data-id="${g.id}" id="g-${g.id}" ${collapsed.has(g.id)?'':'open'}><summary><span class="dot ${full?'done':cls(g.kind)}">${esc(g.n)}</span><span class="sm"><b>${esc(g.name)}</b><small>${esc(g.where)}</small></span><span class="cnt ${full?'ok':''}">${c}/${t}</span><span class="chev"></span></summary>
+      <div class="sbody"><div class="scene" id="sc-${g.id}"></div><div class="shotbar" id="sb-${g.id}"></div>
+      ${GL[g.id]?`<div class="guides">${GL[g.id].map(([l,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>`:''}
+      <ul class="list">${its.map(i=>row(i)).join('')}</ul></div></details>`}
+  $('stops').innerHTML=h||`<div class="empty"><b>Nothing here</b>Try another filter.</div>`;
+  for(const g of S)if($('sc-'+g.id))paintScene(g);updFold()}
+
+/* ---------- map ---------- */
+const D={W:600,H:480};
+const sketchLE=drawLeonida();
+const posOf=g=>{const p=pct(g);if(!p)return null;return mode==='real'&&realImg?[p[0]*RW/100,p[1]*RH/100]:[p[0]*6,p[1]*4.8]};
+const PR=18;
+const pinSvg=g=>{const p=posOf(g);if(!p)return'';const[c,t]=cnt(g.items),full=t&&c===t,fill=full?'var(--lagoon)':col(g);
+  const lockd=g.items.every(i=>{const s=status(i);return s&&s[1]==='lock'});
+  return `<g class="pin${lockd?' lk':''}" tabindex="0" role="button" aria-label="${esc(g.name)}${lockd?' (later chapter)':''}" data-go="${g.id}" data-x="${p[0].toFixed(1)}" data-y="${p[1].toFixed(1)}" transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})"><g class="pz"><circle r="${PR*1.7}" fill="transparent"/><circle class="ring" r="${PR+6}" fill="none" stroke="#fff" stroke-width="3"/><circle class="b" r="${PR}" fill="${fill}" stroke="#fff" stroke-width="3"/><text y="4" text-anchor="middle" fill="${full?'#06231f':'#fff'}">${esc(g.n)}</text><text class="pl" y="${PR+16}" text-anchor="middle">${esc(g.name)}</text></g></g>`};
+let V={x:0,y:0,w:600,h:480},anim=0,lastK=-1;
+const svg=$('svg-le'),fig=$('m-le');
+const clamp=()=>{V.w=Math.min(D.W,Math.max(D.W/8,V.w));V.h=V.w*D.H/D.W;V.x=Math.max(0,Math.min(D.W-V.w,V.x));V.y=Math.max(0,Math.min(D.H-V.h,V.y))};
+function cluster(){const k=V.w/D.W;if(Math.abs(k-lastK)<.004)return;lastK=k;
+  const pins=[...svg.querySelectorAll('.pin')];pins.forEach(p=>p.classList.remove('hid'));
+  const th=PR*2.1*k,groups=[];
+  for(const p of pins){const x=+p.dataset.x,y=+p.dataset.y;let gr=groups.find(G=>Math.hypot(G.x-x,G.y-y)<th);if(gr){gr.m.push(p);gr.x=(gr.x*(gr.m.length-1)+x)/gr.m.length;gr.y=(gr.y*(gr.m.length-1)+y)/gr.m.length}else groups.push({x,y,m:[p]})}
+  const cl=svg.querySelector('#clusters');let h='';
+  for(const G of groups)if(G.m.length>1){G.m.forEach(p=>p.classList.add('hid'));
+    h+=`<g class="clu" tabindex="0" role="button" aria-label="${G.m.length} places, zoom in" data-ids="${G.m.map(p=>p.dataset.go).join(',')}" transform="translate(${G.x.toFixed(1)} ${G.y.toFixed(1)})"><g class="pz"><circle r="${PR*1.6}" fill="transparent"/><circle r="${PR+3}" fill="#1c1830" stroke="#fff" stroke-width="3"/><text y="4.5" text-anchor="middle" fill="#fff" style="font-size:13px">${G.m.length}</text></g></g>`}
+  cl.innerHTML=h}
+const setV=()=>{clamp();svg.setAttribute('viewBox',`${V.x.toFixed(1)} ${V.y.toFixed(1)} ${V.w.toFixed(1)} ${V.h.toFixed(1)}`);const k=V.w/D.W;svg.style.setProperty('--k',k.toFixed(3));fig.classList.toggle('zoomed',k<.99);fig.classList.toggle('deep',k<.42);cluster()};
+const rmq=matchMedia('(prefers-reduced-motion: reduce)');
+const goV=t=>{cancelAnimationFrame(anim);if(rmq.matches){Object.assign(V,t);setV();return}const s={...V},t0=performance.now();
+  const step=n=>{let q=Math.min(1,(n-t0)/340);q=1-Math.pow(1-q,3);for(const p of ['x','y','w','h'])V[p]=s[p]+(t[p]-s[p])*q;setV();if(q<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)};
+const around=(f,px,py)=>{const nw=Math.min(D.W,Math.max(D.W/8,V.w*f)),nh=nw*D.H/D.W;return{x:px-(px-V.x)*nw/V.w,y:py-(py-V.y)*nh/V.h,w:nw,h:nh}};
+const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect();return[V.x+(cx-r.left)/r.width*V.w,V.y+(cy-r.top)/r.height*V.h]};
+const focusOn=(x,y,w)=>{w=w||D.W/3.2;const h=w*D.H/D.W;goV({x:x-w/2,y:y-h/2,w,h})};
+fig.querySelector('.zc').addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(!z)return;const c=[V.x+V.w/2,V.y+V.h/2];goV(z.dataset.z==='in'?around(.6,...c):z.dataset.z==='out'?around(1/.6,...c):{x:0,y:0,w:D.W,h:D.H})});
+svg.addEventListener('wheel',e=>{if(V.w>=D.W-1&&e.deltaY>0&&!e.ctrlKey)return;e.preventDefault();cancelAnimationFrame(anim);Object.assign(V,around(e.deltaY<0?.85:1/.85,...toSvg(e.clientX,e.clientY)));setV()},{passive:false});
+{const P=new Map();let g0=null,lastTap=0;
+  const mid=()=>{const a=[...P.values()];return a.length>1?[(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)]:[a[0].x,a[0].y,0]};
+  const start=moved=>{const[mx,my,d]=mid();g0={mx,my,d,v:{...V},sy:window.scrollY,moved,anchor:toSvg(mx,my)}};
+  svg.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});cancelAnimationFrame(anim);start(!!(g0&&g0.moved&&P.size>1))});
+  svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!g0)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const[mx,my,d]=mid(),r=svg.getBoundingClientRect();
+    if(!g0.moved&&Math.hypot(mx-g0.mx,my-g0.my)<6&&P.size<2)return;
+    if(!g0.moved){g0.moved=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}}
+    if(P.size>1&&g0.d){const nw=Math.min(D.W,Math.max(D.W/8,g0.v.w*g0.d/d));V.w=nw;V.h=nw*D.H/D.W;V.x=g0.anchor[0]-(mx-r.left)/r.width*V.w;V.y=g0.anchor[1]-(my-r.top)/r.height*V.h;setV()}
+    else if(g0.v.w<D.W-1){V.x=g0.v.x-(mx-g0.mx)*g0.v.w/r.width;V.y=g0.v.y-(my-g0.my)*g0.v.h/r.height;setV()}
+    else if(e.pointerType==='touch')window.scrollTo(0,g0.sy-(my-g0.my))});
+  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+    if(g0&&g0.moved){svg.dataset.moved='1';setTimeout(()=>delete svg.dataset.moved,0)}
+    else if(e.type==='pointerup'&&!e.target.closest('.pin,.clu')){const now=performance.now();if(now-lastTap<320){goV(around(.5,...toSvg(e.clientX,e.clientY)));lastTap=0}else lastTap=now}
+    if(P.size===0)g0=null;else start(true)};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up)}
+function drawMap(){
+  const real=mode==='real'&&realImg;
+  if(real){D.W=RW;D.H=RH;svg.innerHTML=`<image href="${realImg}" width="${RW}" height="${RH.toFixed(1)}" preserveAspectRatio="none"/><g id="pins-le"></g>`}
+  else{D.W=600;D.H=480;svg.innerHTML=sketchLE}
+  svg.insertAdjacentHTML('beforeend','<g id="clusters"></g>');
+  $('pins-le').innerHTML=scopeStops().map(pinSvg).join('');
+  const avail=window.innerHeight-170,ar=D.W/D.H;fig.style.aspectRatio=`${D.W} / ${D.H.toFixed(1)}`;fig.style.width=`min(100%, ${Math.max(260,avail*ar).toFixed(0)}px)`;
+  V={x:0,y:0,w:D.W,h:D.H};lastK=-1;setV();
+  $('mode').hidden=!realImg;for(const b of $('mode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
+  $('howto').hidden=!!realImg;$('dropmap').hidden=!realImg;$('loadbtn').hidden=!!realImg;
+  const kinds=[...new Set(scopeStops().filter(pct).map(g=>g.kind))];const KN={p:'Places and Easter eggs',w:'Weapons, jobs, vehicles',c:'Rare cars',m:'Missions',x:'Other',f:'Before you leave'};
+  $('key').innerHTML=kinds.map(k=>`<span><i style="background:${col({kind:k})}"></i>${KN[k]||''}</span>`).join('')+`<span><i style="background:var(--lagoon)"></i>Finished</span>`;
+  const noPin=scopeStops().filter(g=>!pct(g)).length;
+  $('mapnote').textContent=`Tap a pin for details. Numbers in dark bubbles are several places close together: tap to zoom in. Pins mark the area to search${noPin?`; ${noPin} lists with no fixed spot are only in List`:''}.`}
+const sheet=$('sheet');
+function openSheet(id){const g=G.find(x=>x.id===id);if(!g)return;const[c,t]=cnt(g.items),gl=GL[g.id]||[];
+  svg.querySelectorAll('.pin.sel').forEach(p=>p.classList.remove('sel'));const pe=svg.querySelector(`.pin[data-go="${id}"]`);if(pe){pe.classList.add('sel');focusOn(+pe.dataset.x,+pe.dataset.y)}
+  const shot=$('sc-'+id)&&$('sc-'+id).querySelector('img');
+  $('sheetin').innerHTML=`<div class="grab"></div><div class="sh"><div class="pa">${shot?`<img src="${shot.src}" alt="">`:art(g,16/10)}</div><div><h3 class="wide">${esc(g.name)}</h3><p>${esc(g.where)}</p><p><b>${c} of ${t}</b> done</p></div><button class="x" data-close aria-label="Close"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
+    <div class="acts"><button class="btn p" data-open="${g.id}">Open checklist</button>${gl[0]?`<a class="btn s" href="${gl[0][1]}" target="_blank" rel="noopener">Guide</a>`:''}<a class="btn s" href="https://mapgenie.io/grand-theft-auto-6/maps/leonida" target="_blank" rel="noopener">Map Genie</a></div></div>`;
+  sheet.hidden=false}
+const closeSheet=()=>{sheet.hidden=true;svg.querySelectorAll('.pin.sel').forEach(p=>p.classList.remove('sel'))};
+
+/* ---------- map image ---------- */
+const shrinkTo=(file,max)=>new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.9))};im.onerror=()=>{URL.revokeObjectURL(url);rej()};im.src=url});
+$('mapfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{realImg=await shrinkTo(f,2400);await putShot('__map',realImg);mode='real';ls('mode','real');refresh()}catch(_){}e.target.value=''});
+$('dropmap').addEventListener('click',async()=>{realImg=null;mode='sketch';await putShot('__map',null);refresh()});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;ls('mode',mode);drawMap()});
+
+/* ---------- top & tabs ---------- */
+function drawTop(){const all=scopeStops().flatMap(g=>g.items),[n,t]=cnt(all),p=t?n/t:0;$('batt').style.setProperty('--p',p.toFixed(3));$('pct').textContent=Math.round(p*100)+'%';$('batt').title=`${n} of ${t} done in ${scopeName()}`;
+  for(const b of $('scope').querySelectorAll('button'))b.setAttribute('aria-selected',+b.dataset.sc===st.sc)}
+
+function show(tab,push){st.tab=tab;for(const b of document.querySelectorAll('.dock [data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===tab);
+  $('v-today').hidden=tab!=='today';$('v-map').hidden=tab!=='map';$('v-list').hidden=tab!=='list';closeSheet();
+  if(tab==='map')drawMap();if(tab==='today')drawToday();if(tab==='list')drawList();
+  window.scrollTo(0,0);if(push&&location.hash!=='#'+tab)location.hash=tab}
+function refresh(){drawTop();if(st.tab==='today')drawToday();if(st.tab==='list')drawList();if(st.tab==='map')drawMap()}
+document.querySelector('.dock').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab,true)});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(['today','map','list'].includes(t)&&t!==st.tab)show(t,false)});
+$('scope').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;st.sc=+b.dataset.sc;ls('sc',String(st.sc));refresh()});
+
+/* ---------- events ---------- */
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.shot){const f=t.files&&t.files[0];if(!f)return;try{await putShot(t.dataset.shot,await shrink(f))}catch(_){}paintScene(G.find(g=>g.id===t.dataset.shot));return}
+  const k=t.dataset.k;if(!k)return;if(t.checked)done[k]=1;else delete done[k];save();
+  for(const o of document.querySelectorAll(`input[data-k="${k}"]`))o.checked=t.checked;
+  drawTop();
+  if(st.tab==='today'){setTimeout(drawToday,450)}else{const li=t.closest('li[data-k]');if(li){const i=STOPS.flatMap(g=>g.items).find(x=>x[0]===li.dataset.k);li.classList.toggle('done',isDone(i))}
+    const d=t.closest('details.stop');if(d){const g=G.find(x=>x.id===d.dataset.id),[c,n]=cnt(g.items),full=n&&c===n;const ce=d.querySelector('.cnt');ce.textContent=`${c}/${n}`;ce.classList.toggle('ok',!!full);d.querySelector('.dot').className='dot '+(full?'done':cls(g.kind))}}});
+document.addEventListener('click',async e=>{
+  const m=e.target.closest('[data-m]');if(m){const k=+m.dataset.m;last2=k===last2?k-1:k;ls('last2b',String(last2));drawToday();drawTop();return}
+  const rm=e.target.closest('[data-rm]');if(rm){await putShot(rm.dataset.rm,null);paintScene(G.find(g=>g.id===rm.dataset.rm));return}
+  if(e.target.closest('[data-close]')){closeSheet();return}
+  const op=e.target.closest('[data-open]');if(op){const id=op.dataset.open;st.f='all';show('list',true);const d=$('g-'+id);if(d){d.open=true;paintScene(G.find(g=>g.id===id));setTimeout(()=>d.scrollIntoView({behavior:rmq.matches?'auto':'smooth',block:'start'}),60)}return}
+  const cu=e.target.closest('.clu');if(cu&&!svg.dataset.moved){const ids=cu.dataset.ids.split(','),ps=ids.map(id=>svg.querySelector(`.pin[data-go="${id}"]`));const xs=ps.map(p=>+p.dataset.x),ys=ps.map(p=>+p.dataset.y);
+    const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,span=Math.max(Math.max(...xs)-Math.min(...xs),(Math.max(...ys)-Math.min(...ys))*D.W/D.H);focusOn(cx,cy,Math.max(D.W/8,span*4));return}
+  const pin=e.target.closest('.pin');if(pin&&!svg.dataset.moved){openSheet(pin.dataset.go);return}
+  const f=e.target.closest('[data-f]');if(f){st.f=f.dataset.f;ls('f',st.f);drawList();return}});
+document.addEventListener('keydown',e=>{const a=e.target.closest&&e.target.closest('.pin,.clu');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();a.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Escape')closeSheet()});
+document.addEventListener('toggle',e=>{const d=e.target;if(!(d.matches&&d.matches('details.stop')))return;if(d.open){collapsed.delete(d.dataset.id);paintScene(G.find(g=>g.id===d.dataset.id))}else collapsed.add(d.dataset.id);saveClosed();updFold()},true);
+const updFold=()=>{const ds=[...document.querySelectorAll('details.stop')];$('foldall').textContent=ds.length&&ds.every(d=>!d.open)?'Expand all':'Collapse all'};
+$('foldall').addEventListener('click',()=>{const ds=[...document.querySelectorAll('details.stop')],close=!ds.every(d=>!d.open);for(const d of ds)d.open=!close});
+const cf=$('confirm'),rs=$('reset');
+rs.addEventListener('click',()=>{cf.classList.add('on');rs.hidden=true});
+$('no').addEventListener('click',()=>{cf.classList.remove('on');rs.hidden=false});
+$('yes').addEventListener('click',()=>{for(const k of scopeStops().flatMap(g=>g.items.flatMap(units)))delete done[k];save();cf.classList.remove('on');rs.hidden=false;refresh()});
+addEventListener('resize',()=>{if(st.tab==='map'){const avail=window.innerHeight-170;fig.style.width=`min(100%, ${Math.max(260,avail*D.W/D.H).toFixed(0)}px)`}});
+
+/* ---------- backup ---------- */
+$('bcopy').addEventListener('click',async()=>{const code=JSON.stringify({v:1,done,last2b:last2});try{await navigator.clipboard.writeText(code);$('bcopy').textContent='Copied'}catch(_){$('pbox').hidden=false;$('ptext').value=code;$('ptext').select();$('pmsg').textContent='Copy the code above'}setTimeout(()=>$('bcopy').textContent='Copy my progress',2500)});
+$('bpaste').addEventListener('click',()=>{$('pbox').hidden=false;$('ptext').value='';$('pmsg').textContent='';$('ptext').focus()});
+$('pload').addEventListener('click',()=>{try{const r=JSON.parse($('ptext').value.trim());if(!r||typeof r.done!=='object')throw 0;
+  let n=0;for(const k in r.done)if(r.done[k]&&!done[k]){done[k]=1;n++}if(typeof r.last2b==='number'&&r.last2b>last2){last2=r.last2b;ls('last2b',String(last2))}save();refresh();$('pmsg').textContent=`Loaded: ${n} new ticks added.`}
+  catch(_){$('pmsg').textContent="That code didn't work. Copy it again and paste the whole thing."}});
+
+/* ---------- account sync ---------- */
+const SY={ref:null,merged:false,busy:false,dirty:false,lastT:0,timer:0};
+const pack=()=>({done:{...done},last2b:last2,sc:st.sc,f:st.f,closed:[...collapsed],t:Date.now()});
+window.queueSync=()=>{if(!SY.ref||!SY.merged)return;SY.dirty=true;clearTimeout(SY.timer);SY.timer=setTimeout(flush,700)};
+async function flush(){if(!SY.ref||SY.busy||!SY.dirty)return;SY.busy=true;SY.dirty=false;const body=pack();SY.lastT=body.t;
+  try{await SY.ref.set(body);$('sync').textContent='Saved to your account';$('sync').className='sync on'}
+  catch(e){if(e&&e.code==='unavailable'){SY.dirty=true;setTimeout(flush,1500+Math.random()*1500)}else{$('sync').textContent='On this device';$('sync').className='sync'}}
+  SY.busy=false;if(SY.dirty)flush()}
+function applyRemote(r,merge){r=r||{};const rd=r.done||{};
+  if(!merge)done={};for(const k in rd)if(rd[k])done[k]=1;
+  if(typeof r.last2b==='number')last2=merge?Math.max(last2,r.last2b):r.last2b;
+  if(!merge){if(typeof r.sc==='number')st.sc=r.sc;if(typeof r.f==='string')st.f=r.f;if(Array.isArray(r.closed))collapsed=new Set(r.closed)}
+  try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(KEY+'-last2b',String(last2));localStorage.setItem(KEY+'-sc',String(st.sc));localStorage.setItem(KEY+'-closed',JSON.stringify([...collapsed]))}catch(_){}}
+(async()=>{try{if(typeof claude==='undefined'||!claude.use)return;
+  const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;
+  SY.ref=db.collection('data/users/'+id).doc('progress');
+  SY.ref.onSnapshot(snap=>{
+    if(!SY.merged){if(snap.metadata.fromCache)return;SY.merged=true;if(snap.exists)applyRemote(snap.data(),true);$('sync').textContent='Saved to your account';$('sync').className='sync on';SY.dirty=true;flush();refresh();return}
+    if(!snap.exists||snap.metadata.hasPendingWrites||SY.dirty||SY.busy)return;const r=snap.data()||{};if(r.t&&r.t<=SY.lastT)return;applyRemote(r,false);refresh()},
+    ()=>{$('sync').textContent='On this device';$('sync').className='sync'});
+}catch(_){}})();
+
+/* ---------- start ---------- */
+{const t=location.hash.slice(1);drawTop();show(['today','map','list'].includes(t)?t:'today',false)}
+getShot('__map').then(v=>{if(v){realImg=v;mode=ls('mode')||'real';refresh()}});
+}
+</script>
+</body>
+</html>
