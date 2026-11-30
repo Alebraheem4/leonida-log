@@ -268,7 +268,7 @@ h3.cg{font-size:15px;color:var(--ink2);margin:16px 2px 8px}
 <div class="phone">
   <header class="top">
     <div class="status"><span class="batt" id="batt"><i></i><span id="pct">0%</span></span><span id="sync" class="sync">On this device</span></div>
-    <div class="seg" role="tablist" aria-label="Chapter" id="scope"><button role="tab" data-sc="1" aria-selected="false">Chapter 1</button><button role="tab" data-sc="2" aria-selected="true">Chapter 2</button><button role="tab" data-sc="0" aria-selected="false">Free roam</button></div>
+    <div class="seg" role="tablist" aria-label="Chapter" id="scope"><button role="tab" data-sc="1" aria-selected="false">Chapter 1</button><button role="tab" data-sc="2" aria-selected="true">Chapter 2</button><button role="tab" data-sc="3" aria-selected="false">Chapter 3</button><button role="tab" data-sc="0" aria-selected="false">Free roam</button></div>
   </header>
 
   <section class="view" id="v-today"></section>
@@ -390,7 +390,7 @@ const G=[
   ['c2-scrapper','Scrapper VF5C','During the Kolt & Associates robbery at La Cascara Motel, look on the top floor. Single source.','Weapon',1]]},
  {ch:2,id:'gellhorn',n:2,kind:'p',map:'le',px:28.5,py:34,lx:-16,ly:-6,anchor:'end',short:'Port Gellhorn',name:'Around Port Gellhorn',where:'Shops, bars and the bowling alley',items:[
   ['c2-gun','Get your Chapter 1 guns back',"“Pick Up a Gun”: at Gellhorn Outfitters, open the green metal cabinet and choose Manage Weapons. Your bought and unique guns are all there.",'Task',0],
-  ['c2-pool','Beat the Delights Cabaret pool player','Play after “Afternoon Delight” but before “Checking Out”, because the club closes for a while afterwards.','Activity',1],
+  ['c2-pool','Beat the Delights Cabaret pool player','Not missable. The club closes after “Afternoon Delight” and reopens in Chapter 3 after “Credit Check” (Vicki texts you). Pool opponent at the centre table; the Harley card is on a booth seat by the east wall.','Activity',0],
   ['c2-bowl','Hit Kingpin Bowling','Optional job in southern Port Gellhorn. For “Let\'s Go Bowling”, take all three valuables: the Gutterball shotgun (pool table, north-east corner), the Crowex Octane watch (south-east office) and the office safe, code <code>0300</code>.','Side mission',1],
   ['c2-hat','Arthur Morgan\'s hat','The “Genuine Cowboy Hat” ($35) on a guitar case on the couch at a yard sale in southern Port Gellhorn. Only there in Chapter 2.','Easter egg',1],
   ['c2-moses',"Register Lucia's first car with Moses","The first registration is free, so bring the most valuable car with no tracker. Top pick: the Royal Ruby Emerus supercar at Vespucci Mansion (about $29,900 to register otherwise). If you bring a tracked car, Moses sends you out for a clean one later. Search any car in the Database tab.",'Vehicle',0]]},
@@ -420,6 +420,30 @@ const G=[
  {ch:2,id:'final2',n:'!',kind:'f',name:'Before “Checking Out”',where:'Shown on the map as “Move to Vice City”',items:[
   ['c2-15k','Have at least $15,000','“Prepare for Vice City” opens after “Coffee Break” and needs $15,000 before the last mission unlocks. This time you keep your cash, bank balance and cars.','Money',1],
   ['c2-save','Make a backup save',"Save in a spare slot before “Checking Out”, and before “Behind on Payments” if you still need Lucia's necklace. Missions can't be replayed.",'Save',1]]},
+ {ch:3,id:'bayside',n:1,kind:'p',map:'le',px:74,py:47,lx:14,ly:4,anchor:'start',short:'Bayside apartment',name:'Bayside apartment 201',where:'Bayside, Vice City. Your Chapter 3 home (pin approximate)',items:[
+  ['c3-laptop',"Unlock Vanessa's laptop","Password Muffins-Queen-15. “Muffins” is on the dog photo on the hallway table, the queen is drawn on the bedroom sketchpad, and “15” is on the back of it. Log in, open WhatUp and read the unknown fan's chat: it gives the garage code 92665.",'Missable',1],
+  ['c3-mag1',"Read “Passion B.C.”","Magazine in the bathroom, beside the bathtub.",'Collectible',1],
+  ['c3-mag2',"Read “Two Pricks in the Bush”","Magazine in the living room, in front of the TV.",'Collectible',1]]},
+ {ch:3,id:'delrio',n:2,kind:'c',map:'le',px:70,py:44.5,lx:-14,ly:4,anchor:'end',short:"Vanessa's garage",name:'Del Rio Boulevard garage',where:"La Perle, past Aline's Thrift Store (pin approximate)",items:[
+  ['c3-growler',"Take Vanessa's Growler","Cross the motel car park next to Aline's Thrift Store, walk past Auntie's Place and Aunt Zola's Soul Food, into the fenced area near Twa Ponya Tattoo. Enter 92665 at the garage with a bow drawn by the door. Driving the pink Pfister Growler out registers it for free, and the garage stays yours.",'Vehicle',1]]},
+ {ch:3,id:'capri3',n:3,kind:'m',map:'le',px:30.5,py:51,lx:0,ly:-16,anchor:'middle',short:'Halifax',name:'Evelyn Andrews Antiques',where:'Capri. “Dubious Provenance”',items:[
+  ['c3-halifax',"Finish Halifax's parts 2 and 3","Easiest: accept Halifax's offer in “Dubious Provenance” (he leaves his watch). If you decline, make the optional call to him, or parts 2 and 3 are lost. Part 3's storage container holds about $2,500 in jewellery and cash plus a '32 Hustler.",'Missable',1]]},
+ {ch:3,id:'yago',n:4,kind:'m',map:'le',px:67,py:55,lx:-14,ly:4,anchor:'end',short:'Yago race',name:"Yago's shop",where:'Little Cuba, Vice City. Jason only (pin approximate)',items:[
+  ['c3-yago',"Win “Race Against Yago” in time","After “Join a Street Race” and “Bumper to Bumper”, an hourglass marker appears a few in-game days later. Save in a spare slot, switch to Jason and race straight away: if the timer runs out you can lose the rest of Yago's story. Winning pays $3,800 and opens “Brother to Brother”.",'Missable',1]]},
+ {ch:3,id:'yhotel',n:5,kind:'c',map:'le',px:83.5,py:51.5,lx:0,ly:-16,anchor:'middle',short:'Y Hotel cars',name:'Y Hotel driveway',where:'Vice Beach (pin approximate)',items:[
+  ['c3-yhotel',"Steal the Y Hotel driveway cars","The luxury cars at the entrance often sell for over $10,000, and some are on Randy's list. Once the Y Hotel becomes your home in Chapter 4, you can't take them.",'Vehicle',1]]},
+ {ch:3,id:'c3story',n:'!',kind:'f',name:'Grab during story missions',where:'No fixed pin',items:[
+  ['c3-monty',"Monty's 1992 Pistol","In “The Missing Link”: after Lucia knocks Monty out and you drop the first enemy, go straight back into the photo room and pick the pistol up off the floor. Leave the room without it and it's gone.",'Weapon',1],
+  ['c3-kalinga',"Gil's Kalinga .50 and $1,500","In “Safe Word”: after the main objectives, keep practising the safe at Raul's compound until it opens: drill it, guide the cable, hold the door. Quit early and the gun is lost.",'Weapon',1],
+  ['c3-bricks',"Boobie's red bag ($3,500)","In “Bricked Up”: take the red bag of drugs near the end of the table in the first room before you leave. Park outside the red zone, or your car gets impounded.",'Cash',1],
+  ['c3-club',"Club scenes before meeting the Dimez","Trigger Dwnfly's rap performance and listen in on Boobie and the music producer in the VIP area. Lost once you move on (one guide only).",'Scene',1],
+  ['c3-save','Make backup saves',"Save in a spare slot before “Dubious Provenance”, “The Missing Link”, “Safe Word” and “The Cartel Heist”. The Cartel Heist ends Chapter 3.",'Save',1]]},
+ {ch:3,id:'c3open',n:'+',kind:'x',name:'Now open (not missable)',where:'No fixed pin',items:[
+  ['c3-delights',"Delights pool and the Harley card","Delights reopens after “Credit Check” (Vicki texts you). Pool opponent at the centre table; the Harley card is on a booth seat by the east wall. Port Gellhorn.",'Activity',0],
+  ['c3-sultan',"Collect Moses' Sultan","When Moses texts, it's in the small garage next to his main one in Port Gellhorn. Registering it costs $1,600.",'Vehicle',0],
+  ['c3-paynspray',"Register tracked cars at Pay 'n' Spray","Cars with a standard tracker, like the Drifter Elegy and some Charred Toros, can be registered at a Pay 'n' Spray from early Chapter 3. Look them up in the Database tab.",'Vehicle',0],
+  ['c3-randy',"Randy's wish list","You meet Randy around “Car Service”. His list pays far more than Moses and unlocks the “Supply & Demand” trophy.",'Side mission',0],
+  ['c3-bret',"Bret's hunting decks (Jason)","If you haven't met Bret yet, do “Veteran Hunted” to get the Killtelligence SM-69. All 15 decks count for 100%.",'Side mission',0]]},
  {ch:0,id:'fr-turnt',n:'W1',kind:'w',map:'le',px:33.8,py:61.0,name:'Turnt Nipper .38',where:'Paraglider wreck in the trees, Bobcat Bight',items:[
   ['fr-turnt','Turnt Nipper .38 pistol','A crashed paraglider hangs in the pine trees on the beach. Shoot the parachute to bring it down, then search the wreck. You can reach it from Chapter 1.','Weapon',0]]},
  {ch:0,id:'fr-permit',n:'W2',kind:'w',map:'le',px:36.0,py:84.4,name:'Permit Keys shipwreck',where:'Near Mile Zero Air Station. Go by boat',items:[
@@ -530,18 +554,22 @@ const isDone=i=>units(i).every(k=>done[k]);
 const $=id=>document.getElementById(id);
 for(const g of G)if(g.short==null)g.short='';
 const PERSON={shirley:'Shirley',peggy:'Peggy',hamlet:'Kirk',kirk2:'Kirk',wrecks:'Kenton',lummox:'Bret',watson:'Wyman',later:'Kenton'};
-const MIS={2:["What's in the Bag?",'Take Care of Jason','Overnight Charges','Just Moved In',"Girls' Trip",'Moses','New Look','How Do I Look?','Painkiller Supplier','Ambulance Chaser','Behind on Payments','Slam Dunk','Daily Driver','Breakfast Run','Coffee Break','Prepare for Vice City','Afternoon Delight','Checking Out']};
-const AFT={'c2-gun':5,'c2-moses':6,'c2-mosesjobs':13,'c2-kyle':10,'c2-drbill':11,'c2-bowl':15,'c2-shotgun':15,'c2-scrapper':15,'c2-buggy':15,'c2-bret':15,'c2-mud':15,'c2-15k':15,'c2-pool':17,'c2-save':17,'c2-kenton':99,
+const MIS={3:['Welcome to Vice City',"Dealer's Choice",'Meet the Heders','Dubious Provenance','Mami Knows Best','South Leonida Real Estate','Tyrone','Here, Kitty Kitty','Car Service','Top Billing','Boobie Time','First Impressions','Caught Slipping','Crosstown Traffic','Credit Check','Steal the Zorrusso for Randy','Sinfrontera National Bank','Security Expert','Ride or Die','Company Property','The Missing Link','Safe Word','Cooties','Bricked Up','Hidden Charges','The Cartel Heist'],2:["What's in the Bag?",'Take Care of Jason','Overnight Charges','Just Moved In',"Girls' Trip",'Moses','New Look','How Do I Look?','Painkiller Supplier','Ambulance Chaser','Behind on Payments','Slam Dunk','Daily Driver','Breakfast Run','Coffee Break','Prepare for Vice City','Afternoon Delight','Checking Out']};
+const AFT={'c3-laptop':1,'c3-mag1':1,'c3-mag2':1,'c3-growler':1,'c3-yhotel':1,'c3-yago':15,'c3-delights':15,'c3-randy':9,'c3-paynspray':1,'c2-gun':5,'c2-moses':6,'c2-mosesjobs':13,'c2-kyle':10,'c2-drbill':11,'c2-bowl':15,'c2-shotgun':15,'c2-scrapper':15,'c2-buggy':15,'c2-bret':15,'c2-mud':15,'c2-15k':15,'c2-pool':17,'c2-save':17,'c2-kenton':99,
  'med-swamp':15,'med-sand':15,'med-stone':15,'med-red':15,'med-wheel':15,'med-fall':15,'med-cliff':15,'med-sea':15,'med-summit':15};
-const DUR={'c2-drbill':12};
+const DUR={'c2-drbill':12,'c3-halifax':4,'c3-club':10,'c3-monty':21,'c3-kalinga':22,'c3-bricks':24};
 const aft=i=>AFT[i[0]]||0;
 const FROM={'fr-infernus':3,'fr-vitello':3,'fr-hellfire':3,'fr-tempesta':3,'fr-dexter':3,'fr-yago':3,'fr-randy':3,'fr-andy':3,'fr-tyrone':3,'fr-pete':4,'fr-squalo':4,'fr-cheetah':5};
-const CUR=2;
+let CUR=2;
 const from=i=>FROM[i[0]]||1;
 let last2=10;{const v=ls('last2b');if(v!==null&&v!=='')last2=+v;else{const o=ls('last2');const M2={6:13,7:12,8:14,9:15,10:17,11:18};if(o!==null&&M2[+o])last2=M2[+o]}}
+let last3=0;{const v=ls('last3');if(v!==null&&v!=='')last3=+v}
+const LA=c=>c===3?last3:last2;
+const setCUR=()=>{CUR=(last3>0||last2>=MIS[2].length)?3:2};setCUR();
+const setLA=(c,v)=>{if(c===3){last3=v;ls('last3',String(v))}else{last2=v;ls('last2b',String(v))}setCUR()};
 for(const g of G)for(const i of g.items){i._ch=g.ch;i._g=g}
 const status=i=>{const g=i._g;if(g.ch===0){const f=from(i);return f>CUR?['From Chapter '+f,'lock']:['Available now','now']}if(!MIS[g.ch])return null;const a=aft(i),du=DUR[i[0]],M=MIS[g.ch];
-  if(a>=99)return['Chapter 3','lock'];if(du&&last2<du)return['During '+M[du-1],du-last2<=2?'dur':'lock'];if(a<=last2)return['Now','now'];return['After '+M[a-1],'lock']};
+  const L=LA(g.ch);if(a>=99)return['Chapter 3','lock'];if(du&&L<du)return['During '+M[du-1],du-L<=2?'dur':'lock'];if(a<=L)return['Now','now'];return['After '+M[a-1],'lock']};
 const availNow=i=>{const s=status(i);return !s||s[1]==='now'||s[1]==='dur'};
 const minAft=g=>Math.min(...g.items.map(aft));const minFrom=g=>Math.min(...g.items.map(from));
 const STOPS=G.filter(g=>!g.jump).map((g,ix)=>[g,ix]).sort((a,b)=>a[0].ch!==b[0].ch?a[1]-b[1]:a[0].ch===2?(minAft(a[0])-minAft(b[0]))||(a[1]-b[1]):a[0].ch===0?(minFrom(a[0])-minFrom(b[0]))||(a[1]-b[1]):a[1]-b[1]).map(x=>x[0]);
@@ -730,12 +758,12 @@ const cnt=(items)=>{const u=items.flatMap(units);return[u.filter(k=>done[k]).len
 const warnIc='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 2.8 18 17H2L10 2.8Z"/><path d="M10 8v4M10 14.6v.1"/></svg>';
 function drawToday(){const S=scopeStops(),all=S.flatMap(g=>g.items),[n,t]=cnt(all);
   let h='';
-  if(MIS[st.sc]){const M=MIS[st.sc],nx=M[last2];
-    h+=`<div class="widget"><small>${nx?'Next mission':'Chapter 2 done'}</small><div class="next wide">${esc(nx||'Head to Vice City')}</div>
-      <div class="bar"><i style="width:${(last2/M.length*100).toFixed(0)}%"></i></div><div class="meta2"><span>Mission ${Math.min(last2+1,M.length)} of ${M.length}</span><span>${n} of ${t} items</span></div>
-      <ol class="steps" id="steps">${M.map((m,ix)=>{const k=ix+1,c=k<=last2?'d':k===last2+1?'n':'';return `<li><button data-m="${k}" class="${c}"><small>${k<=last2?'Done':k===last2+1?'Next up':'Mission '+k}</small><span>${esc(m)}</span></button></li>`}).join('')}</ol></div>
-      <p class="lead" style="margin-top:10px">Finished a mission? Tap it above. Behind on Payments, Slam Dunk and Daily Driver can come in any order.</p>`;
-    const warn=all.filter(i=>DUR[i[0]]>last2&&DUR[i[0]]<=last2+2&&!isDone(i));
+  if(MIS[st.sc]){const M=MIS[st.sc],L=LA(st.sc),nx=M[L];
+    h+=`<div class="widget"><small>${nx?'Next mission':'Chapter '+st.sc+' done'}</small><div class="next wide">${esc(nx||(st.sc===2?'Head to Vice City':'On to Chapter 4'))}</div>
+      <div class="bar"><i style="width:${(L/M.length*100).toFixed(0)}%"></i></div><div class="meta2"><span>Mission ${Math.min(L+1,M.length)} of ${M.length}</span><span>${n} of ${t} items</span></div>
+      <ol class="steps" id="steps">${M.map((m,ix)=>{const k=ix+1,c=k<=L?'d':k===L+1?'n':'';return `<li><button data-m="${k}" class="${c}"><small>${k<=L?'Done':k===L+1?'Next up':'Mission '+k}</small><span>${esc(m)}</span></button></li>`}).join('')}</ol></div>
+      <p class="lead" style="margin-top:10px">Finished a mission? Tap it above. ${st.sc===2?'Behind on Payments, Slam Dunk and Daily Driver can come in any order.':'Some Chapter 3 missions open in a different order: just tick the ones you have done.'}</p>`;
+    const warn=all.filter(i=>DUR[i[0]]>L&&DUR[i[0]]<=L+2&&!isDone(i));
     for(const i of warn)h+=`<div class="warn">${warnIc}<span>Coming up: during ${esc(M[DUR[i[0]]-1])}, grab ${esc(i[1])}.</span></div>`;
   }else{
     h+=`<h1 class="wide">${st.sc===0?'Free roam':'Chapter 1'}</h1><p class="lead">${INTRO[st.sc]}</p><p class="lead"><b>${n} of ${t}</b> done.</p>`;
@@ -858,7 +886,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(st.tab==='today'){setTimeout(drawToday,450)}else{const li=t.closest('li[data-k]');if(li){const i=STOPS.flatMap(g=>g.items).find(x=>x[0]===li.dataset.k);li.classList.toggle('done',isDone(i))}
     const d=t.closest('details.stop');if(d){const g=G.find(x=>x.id===d.dataset.id),[c,n]=cnt(g.items),full=n&&c===n;const ce=d.querySelector('.cnt');ce.textContent=`${c}/${n}`;ce.classList.toggle('ok',!!full);d.querySelector('.dot').className='dot '+(full?'done':cls(g.kind))}}});
 document.addEventListener('click',async e=>{
-  const m=e.target.closest('[data-m]');if(m){const k=+m.dataset.m;last2=k===last2?k-1:k;ls('last2b',String(last2));drawToday();drawTop();return}
+  const m=e.target.closest('[data-m]');if(m){const k=+m.dataset.m,c=st.sc,l=LA(c);setLA(c,k===l?k-1:k);drawToday();drawTop();return}
   const rm=e.target.closest('[data-rm]');if(rm){await putShot(rm.dataset.rm,null);paintScene(G.find(g=>g.id===rm.dataset.rm));return}
   if(e.target.closest('[data-close]')){closeSheet();return}
   const op=e.target.closest('[data-open]');if(op){const id=op.dataset.open;st.f='all';show('list',true);const d=$('g-'+id);if(d){d.open=true;paintScene(G.find(g=>g.id===id));setTimeout(()=>d.scrollIntoView({behavior:rmq.matches?'auto':'smooth',block:'start'}),60)}return}
@@ -950,15 +978,15 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.dbf){
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.dbr')&&d.open&&d.dataset.k.startsWith('v-'))paintDP(d.dataset.k)},true);
 
 /* ---------- backup ---------- */
-$('bcopy').addEventListener('click',async()=>{const code=JSON.stringify({v:1,done,last2b:last2});try{await navigator.clipboard.writeText(code);$('bcopy').textContent='Copied'}catch(_){$('pbox').hidden=false;$('ptext').value=code;$('ptext').select();$('pmsg').textContent='Copy the code above'}setTimeout(()=>$('bcopy').textContent='Copy my progress',2500)});
+$('bcopy').addEventListener('click',async()=>{const code=JSON.stringify({v:1,done,last2b:last2,last3b:last3});try{await navigator.clipboard.writeText(code);$('bcopy').textContent='Copied'}catch(_){$('pbox').hidden=false;$('ptext').value=code;$('ptext').select();$('pmsg').textContent='Copy the code above'}setTimeout(()=>$('bcopy').textContent='Copy my progress',2500)});
 $('bpaste').addEventListener('click',()=>{$('pbox').hidden=false;$('ptext').value='';$('pmsg').textContent='';$('ptext').focus()});
 $('pload').addEventListener('click',()=>{try{const r=JSON.parse($('ptext').value.trim());if(!r||typeof r.done!=='object')throw 0;
-  let n=0;for(const k in r.done)if(r.done[k]&&!done[k]){done[k]=1;n++}if(typeof r.last2b==='number'&&r.last2b>last2){last2=r.last2b;ls('last2b',String(last2))}save();refresh();$('pmsg').textContent=`Loaded: ${n} new ticks added.`}
+  let n=0;for(const k in r.done)if(r.done[k]&&!done[k]){done[k]=1;n++}if(typeof r.last2b==='number'&&r.last2b>last2)setLA(2,r.last2b);if(typeof r.last3b==='number'&&r.last3b>last3)setLA(3,r.last3b);save();refresh();$('pmsg').textContent=`Loaded: ${n} new ticks added.`}
   catch(_){$('pmsg').textContent="That code didn't work. Copy it again and paste the whole thing."}});
 
 /* ---------- account sync ---------- */
 const SY={ref:null,merged:false,busy:false,dirty:false,lastT:0,timer:0};
-const pack=()=>({done:{...done},last2b:last2,sc:st.sc,f:st.f,closed:[...collapsed],t:Date.now()});
+const pack=()=>({done:{...done},last2b:last2,last3b:last3,sc:st.sc,f:st.f,closed:[...collapsed],t:Date.now()});
 window.queueSync=()=>{if(!SY.ref||!SY.merged)return;SY.dirty=true;clearTimeout(SY.timer);SY.timer=setTimeout(flush,700)};
 async function flush(){if(!SY.ref||SY.busy||!SY.dirty)return;SY.busy=true;SY.dirty=false;const body=pack();SY.lastT=body.t;
   try{await SY.ref.set(body);$('sync').textContent='Saved to your account';$('sync').className='sync on'}
@@ -966,9 +994,9 @@ async function flush(){if(!SY.ref||SY.busy||!SY.dirty)return;SY.busy=true;SY.dir
   SY.busy=false;if(SY.dirty)flush()}
 function applyRemote(r,merge){r=r||{};const rd=r.done||{};
   if(!merge)done={};for(const k in rd)if(rd[k])done[k]=1;
-  if(typeof r.last2b==='number')last2=merge?Math.max(last2,r.last2b):r.last2b;
+  if(typeof r.last2b==='number')last2=merge?Math.max(last2,r.last2b):r.last2b;if(typeof r.last3b==='number')last3=merge?Math.max(last3,r.last3b):r.last3b;setCUR();
   if(!merge){if(typeof r.sc==='number')st.sc=r.sc;if(typeof r.f==='string')st.f=r.f;if(Array.isArray(r.closed))collapsed=new Set(r.closed)}
-  try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(KEY+'-last2b',String(last2));localStorage.setItem(KEY+'-sc',String(st.sc));localStorage.setItem(KEY+'-closed',JSON.stringify([...collapsed]))}catch(_){}}
+  try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(KEY+'-last2b',String(last2));localStorage.setItem(KEY+'-last3',String(last3));localStorage.setItem(KEY+'-sc',String(st.sc));localStorage.setItem(KEY+'-closed',JSON.stringify([...collapsed]))}catch(_){}}
 (async()=>{try{if(typeof claude==='undefined'||!claude.use)return;
   const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;
   SY.ref=db.collection('data/users/'+id).doc('progress');
