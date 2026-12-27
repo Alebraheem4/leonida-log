@@ -422,7 +422,6 @@ h2.wide{font-size:23px;margin:34px 0 12px;scroll-margin-top:calc(var(--toph) + 1
 .hsun{transform:translateY(var(--sy));transition:transform 1.5s cubic-bezier(.4,0,.2,1)}
 .hs2{opacity:var(--o2);transition:opacity 1.5s}.hs3{opacity:var(--o3);transition:opacity 1.5s}
 .hstars{opacity:var(--os);transition:opacity 1.5s}.hglit{opacity:var(--og);transition:opacity 1.5s}
-@supports (animation-timeline:scroll()){@media (prefers-reduced-motion:no-preference){.hbox>svg{animation:drift linear both;animation-timeline:scroll();animation-range:0 420px}@keyframes drift{to{transform:translateY(90px) scale(1.06)}}}}
 
 /* today */
 .widget.hero small{color:rgba(247,242,255,.88)}
@@ -960,10 +959,10 @@ let last5=0;{const v=ls('last5');if(v!==null&&v!=='')last5=+v}
 const LA=c=>c===5?last5:c===4?last4:c===3?last3:last2;
 const setCUR=()=>{CUR=(last5>0||last4>=MIS[4].length)?5:(last4>0||last3>=MIS[3].length)?4:(last3>0||last2>=MIS[2].length)?3:2};setCUR();
 const setLA=(c,v)=>{if(c===5){last5=v;ls('last5',String(v))}else if(c===4){last4=v;ls('last4',String(v))}else if(c===3){last3=v;ls('last3',String(v))}else{last2=v;ls('last2b',String(v))}setCUR()};
-const over=c=>!!MIS[c]&&c<5&&(LA(c)>=PIDX(c)||CUR>c);
+const over=c=>c===1?CUR>2:!!MIS[c]&&c<5&&(LA(c)>=PIDX(c)||CUR>c);
 const PIDX=c=>!MIS[c]?0:c===5?MIS[5].indexOf('Protective Custody')+1:c===4?MIS[4].indexOf('Sunset')+1:MIS[c].length;
 for(const g of G)for(const i of g.items){i._ch=g.ch;i._g=g}
-const status=i=>{const g=i._g;if(g.ch===0){const f=from(i);return f>CUR?['From Chapter '+f,'lock']:['Available now','now']}if(!MIS[g.ch])return null;const a=aft(i),du=DUR[i[0]],M=MIS[g.ch];
+const status=i=>{const g=i._g;if(g.ch===0){const f=from(i);return f>CUR?['From Chapter '+f,'lock']:['Available now','now']}if(!MIS[g.ch])return i[4]&&!isDone(i)&&over(g.ch)?['Chapter over','lock',1]:null;const a=aft(i),du=DUR[i[0]],M=MIS[g.ch];
   const L=LA(g.ch);const dn=isDone(i);if(!dn&&i[4]&&over(g.ch))return['Chapter over','lock',1];if(a>=99)return['Chapter '+(g.ch+1),'lock'];const bf=BEF[i[0]];if(!dn&&bf&&L>=bf)return['Closed at '+M[bf-1],'lock',1];if(bf&&a<=L&&bf-L<=2)return['Before '+M[bf-1],'dur'];if(du&&L<du)return['During '+M[du-1],du-L<=2?'dur':'lock'];if(!dn&&du&&L>=du)return['Missed in '+M[du-1],'lock',1];if(a<=L)return['Now','now'];return['After '+M[a-1],'lock']};
 const availNow=i=>{const s=status(i);return !s||s[1]==='now'||s[1]==='dur'};
 const minAft=g=>Math.min(...g.items.map(aft));const minFrom=g=>Math.min(...g.items.map(from));
@@ -1236,7 +1235,7 @@ const saveClosed=()=>ls('closed',JSON.stringify([...collapsed]));
 const play='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="3" width="14" height="10" rx="3" fill="currentColor"/><path d="M6.5 5.8v4.4L10.3 8z" fill="#120f1f"/></svg>';
 const yt=(i,g)=>'https://www.youtube.com/results?search_query='+encodeURIComponent('GTA 6 '+(i[1]+' '+(g.short||g.name)).replace(/[“”"']/g,''));
 const row=(i,opts={})=>{const [k,t,d,tag,m,type]=i,g=i._g,s=status(i);
-  const chips=`<span class="chips">${s&&!(opts.where&&s[1]==='now')?`<span class="chip ${s[1]}">${s[1]==='lock'?ic('lock'):s[1]==='dur'?ic('clock-hour-3'):''}${esc(s[0])}</span>`:''}${m?`<span class="chip ms">${ic('alert-triangle')}Missable</span>`:''}${m&&tag==='Missable'?'':`<span class="chip">${tagIc(tag)}${esc(tag)}</span>`}</span>`,th=opts.where?thumb(kindOf(g)):'';
+  const chips=`<span class="chips">${s&&!(opts.where&&g.ch&&s[1]==='now')?`<span class="chip ${s[1]}">${s[1]==='lock'?ic('lock'):s[1]==='dur'?ic('clock-hour-3'):''}${esc(s[0])}</span>`:''}${m?`<span class="chip ms">${ic('alert-triangle')}Missable</span>`:''}${m&&tag==='Missable'?'':`<span class="chip">${tagIc(tag)}${esc(tag)}</span>`}</span>`,th=opts.where?thumb(kindOf(g)):'';
   const where=opts.where?`<span class="where">${esc(g.name)}</span>`:'';
   const body=opts.compact?'':`${opts.where&&d.length>150?`<span class="desc clamp">${rich(d)}</span><button type="button" class="rmore" data-rmore aria-expanded="false">Read more</button>`:`<span class="desc">${rich(d)}</span>`}<a class="vid" href="${yt(i,g)}" target="_blank" rel="noopener">${play}Watch how</a>`;
   const cl=`${m?'miss ':''}${isDone(i)?'done ':''}${s&&s[1]==='lock'?'locked ':''}${type==='dual'?'dual':''}`;
@@ -1249,7 +1248,7 @@ const warnIc='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-
 function drawToday(){const S=scopeStops(),all=S.flatMap(g=>g.items),[n,t]=cnt(all);
   let h='';
   if(MIS[st.sc]){const M=MIS[st.sc],L=LA(st.sc),nx=M[L];
-    const P=PIDX(st.sc),pr=L>=P?'Point of no return passed':P-L===1?'Next is the point of no return':`${P-L} missions to the point of no return`;
+    const P=PIDX(st.sc),pr=L>=P?'Point of no return passed':P-L===1?'Next is the point of no return':`${P-L-1} ${P-L===2?'mission':'missions'} before the point of no return`;
     h+=`<div class="widget hero"><div class="hbox" data-hero="today"></div><small class="kick">${nx?'Next mission':'Chapter '+st.sc+' done'}</small><div class="next wide" role="heading" aria-level="1">${esc(nx||(st.sc===2?'Head to Vice City':st.sc===5?'Story finished':'On to Chapter '+(st.sc+1)))}</div>
       <div class="trk" style="--n:${M.length}" aria-hidden="true">${M.map((m,ix)=>`<i class="${ix<L?'d':ix===L?'c':''}${ix===P-1?' p':''}" style="--ix:${ix}"></i>`).join('')}</div><div class="meta2"><span>Mission ${Math.min(L+1,M.length)} of ${M.length}</span><span>${pr}</span></div>
       <ol class="steps" id="steps">${M.map((m,ix)=>{const k=ix+1,c=k<=L?'d':k===L+1?'n':'';return `<li><button data-m="${k}" class="${c}"><small>${k<=L?'Done':k===L+1?'Next up':'Mission '+k}</small><span>${esc(m)}</span></button></li>`}).join('')}</ol></div>@@GL@@
@@ -1267,7 +1266,7 @@ function drawToday(){const S=scopeStops(),all=S.flatMap(g=>g.items),[n,t]=cnt(al
   if(MIS[st.sc]){const soon=all.filter(i=>!availNow(i)&&!isDone(i)&&aft(i)<99&&!(status(i)||[])[2]).slice(0,6);
     if(soon.length)h+=`<h2 class="wide">Coming up<span class="hcount">${soon.length}</span></h2><ul class="list">${soon.map(i=>row(i,{where:1,compact:1})).join('')}</ul>`}
   if(!tjOpen)h+=timedHTML(st.sc);
-  const missN=over(st.sc)?0:all.filter(i=>i[4]&&!isDone(i)).length,gt=(c,i,num,lab,at)=>`<button ${at} class="${num?'':'z'}" style="--c:${C5[c]}">${ic(i)}<b>${num}</b><span>${lab}</span></button>`;
+  const missN=all.filter(i=>i[4]&&!isDone(i)&&!(status(i)||[])[2]).length,gt=(c,i,num,lab,at)=>`<button ${at} class="${num?'':'z'}" style="--c:${C5[c]}">${ic(i)}<b>${num}</b><span>${lab}</span></button>`;
   const gl=`<div class="glance">${gt('lagoon','circle-check',now.length,MIS[st.sc]?'Grab now':'Still to find','data-jump="sec-now"')}${st.sc?gt('orange','hourglass',tjN,'On a timer','data-jump="sec-tj"'):gt('violet','lock',all.filter(i=>!availNow(i)&&!isDone(i)).length,'Later chapters','data-go="all"')}${st.sc?gt('pink','alert-triangle',missN,'Missable left','data-go="miss"'):gt('sun','trophy',n,'Found','data-go="all"')}</div>`;
   $('v-today').innerHTML=h.replace('@@GL@@',()=>gl);mountHero($('v-today').querySelector('.hbox'));
   const cur=$('v-today').querySelector('.steps .n');if(cur)requestAnimationFrame(()=>cur.scrollIntoView({block:'nearest',inline:'center'}));
@@ -1391,7 +1390,7 @@ const setTop=()=>{document.documentElement.style.setProperty('--toph',topEl.offs
 const clearTop=()=>topEl.classList.toggle('clear',st.tab!=='map'&&scrollY<28);
 addEventListener('resize',setTop);addEventListener('scroll',clearTop,{passive:true});
 const HERO={},HP={};
-const sunset=c=>{const P=PIDX(c);if(P)return Math.min(1,LA(c)>=P||over(c)?1:LA(c)/P);const[n,t]=cnt(STOPS.filter(g=>g.ch===c).flatMap(g=>g.items));return t?n/t:0};
+const sunset=c=>{if(over(c))return 1;const P=PIDX(c);if(P)return Math.min(1,LA(c)/P);const[n,t]=cnt(STOPS.filter(g=>g.ch===c).flatMap(g=>g.items));return t?n/t:0};
 function mountHero(box){if(!box)return;const c=st.sc,p=sunset(c),slot=box.dataset.hero;let el=HERO[slot];
   if(!el||el._c!==c){const t=document.createElement('template');t.innerHTML=heroArt(c,HP[c]===undefined&&!rmq.matches?Math.max(0,p-.4):HP[c]??p);el=t.content.firstChild;el._c=c;HERO[slot]=el}
   box.replaceChildren(el);const go=()=>{el.style.cssText=heroVars(p)};
@@ -1618,8 +1617,8 @@ function xmerge(r,merge){if(!r)return;
 
 /* point of no return */
 const PONR={1:['Tourist Trap',''],2:['Checking Out','It starts when you use the bathroom door in your motel room.'],3:['The Cartel Heist','At the end, pick “Hang Out” to keep free roam until you go back into the apartment. “Go Now” ends the chapter at once.'],4:['Sunset','It starts when you pick up the note at the Y Hotel front desk after VCIA Takedown, and “Starting From Zero” follows with no free roam in between.'],5:['Protective Custody','It starts when you press Proceed at Abe’s office door, and “The End of the Road” follows. After the credits you’re put back just before that choice.']};
-function ponrHTML(c,all,L,M){const p=PONR[c];if(!p)return'';const P=PIDX(c);if(M&&(L<P-3||L>=P))return'';
-  const left=all.filter(i=>i[4]&&!isDone(i)).length,last=M&&L===P-1;
+function ponrHTML(c,all,L,M){const p=PONR[c];if(!p||over(c))return'';const P=PIDX(c);if(M&&(L<P-3||L>=P))return'';
+  const left=all.filter(i=>i[4]&&!isDone(i)&&!(status(i)||[])[2]).length,last=M&&L===P-1;
   return `<div class="ponr">${thumb('sunset')}${warnIc}<div><b>${last?'Next mission is the point of no return':'Point of no return coming up'}: “${esc(p[0])}”</b><span>${left?`${left} missable ${left===1?'item':'items'} not ticked yet.`:'Every missable item is ticked.'} Make a manual save in a spare slot before you start it.${p[1]?' '+p[1]:''}</span>${left?`<button class="btn s" data-go="miss">Show missable items</button>`:''}${M&&last?`<div class="slide"><input type="range" min="0" max="100" value="0" data-slide="${P}" aria-label="Slide to mark ${esc(p[0])} done"><span aria-hidden="true">Slide when it’s done ›</span></div>`:''}</div></div>`}
 
 /* timed jobs */
