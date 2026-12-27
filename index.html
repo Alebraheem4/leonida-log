@@ -565,6 +565,20 @@ const G=[
   ['c4-k17',"DWNPLY's K17","In “Headliners” at Club VYB, choose to Stay in the Club when Dre'Quan contacts you. From the DJ booth go left, pass the first staircase, take the right-hand door before the second staircase into the storage room, then the next door into the studio: it's on the floor. Leaving the club loses it. Single source.",'Weapon',1],
   ['c4-lmg',"Francisco's LMG 6","In “VCIA Takedown”, during Defend Andrea in La Perle, it's on the ground behind the van and the concrete bags. Grab it before you get in the van.",'Weapon',1],
   ['c4-save','Make backup saves',"Save in a spare slot after “Lawyer Up” (for Shayna), before choosing Felipe's fate, and before the Y Hotel front desk note.",'Save',1]]},
+ {ch:0,id:'fr-randylist',n:'R',kind:'c',name:"Randy's Wish List: the other cars",where:"Deliver to Leonida Auto World, Balsero. The Infernus, Vitello, Hellfire, Furia, Tempesta, Banshee, Toros, Paragon, Growler and Mamba GT are pinned on the map",items:[
+  ['rw-tips',"How Randy pays, and a shortcut","Randy pays the car's value minus damage, plus up to $10,000 for a clean car, so repair first: the gas station across from his showroom fixes cars at a pump. Cars without a map marker aren't guaranteed on every visit, so scan with WAiNK to check Randy wants it. One player found 10 list cars at the Ocean View Poolside Bar in Ocean Beach, and a save and reload respawns them.",'Tip',0],
+  ['rw-coquette',"Invetero Coquette D10","Restricted docks on Waxman Island, once Randy gives you the hint. An armed crew is inside: climb a container in the north-east corner to get in.",'Car',0],
+  ['rw-windsor',"Buckingham Windsor Drop","Most reliable at the back of the Status Auto Imports showroom. Also seen outside the Y Hotel, in North Capri and at Tallaloko. No map marker.",'Car',0],
+  ['rw-rsx',"Grotti Itali RSX","Rialto Islands homes or Status Auto Imports. Rarely at the Vice Dock car meet. No map marker.",'Car',0],
+  ['rw-cypher',"Ubermacht Cypher","Outside the Ubermacht dealership in Southside, or on Starfish Island and in Leaf Links. No map marker.",'Car',0],
+  ['rw-carbon',"Grotti Carbonizzare","The alley under Aurum Condominiums in Tequesta, Status Auto Imports, or the Capri Country Club car park. Chapter 4's “Company Cars” can also give you one to sell. No map marker.",'Car',0],
+  ['rw-baller',"Gallivanter Baller ST-D","The Gallivanter dealership in Southside, Capri Country Club, or homes on Rialto and Starfish Island. Also an option in “Company Cars”. No map marker.",'Car',0],
+  ['rw-jugular',"Ocelot Jugular","The car meet at the grandstand car park on south Gloriana Key, or the Forbes Marine car park in Waning Sands. No map marker.",'Car',0],
+  ['rw-dubsta',"Benefactor Dubsta","Outside the N1N Club Downtown, at N-X 94 Vice Car Repair near the airport, or Rialto and Starfish homes. Cheap, so it pays less even when clean. No map marker.",'Car',0],
+  ['rw-neon',"Pfister Neon","The lakeside mansion driveway north of Belville, Peacock Estates, or the big Capri houses. No map marker.",'Car',0],
+  ['rw-jubilee',"Buckingham Jubilee","High-end driveways in Belville, Rialto Islands, Starfish Island, or inside Status Auto Imports. No map marker.",'Car',0],
+  ['rw-thrax',"Truffade Thrax (Randy calls)","One of Randy's last two jobs. Take the ferry from Waxman Island to Dalton Island and steal it from the Dalton Island Club car park. Guards are there, and you don't keep it.",'Car',0],
+  ['rw-delivery',"“Delivery Day”: finish Randy's list","Once every car is in, “Delivery Day” in Chapter 4 pays $25,000, gives the Supply & Demand trophy and Raul's Pegassi Tempesta to keep. After the Mamba GT and a later call from Randy, Pay 'n' Spray also registers cars with advanced trackers. If it doesn't trigger, keep playing Chapter 4.",'Reward',0]]},
  {ch:0,id:'fr-turnt',n:'W1',kind:'w',map:'le',px:33.8,py:61.0,name:'Turnt Nipper .38',where:'Paraglider wreck in the trees, Bobcat Bight',items:[
   ['fr-turnt','Turnt Nipper .38 pistol','A crashed paraglider hangs in the pine trees on the beach. Shoot the parachute to bring it down, then search the wreck. You can reach it from Chapter 1.','Weapon',0]]},
  {ch:0,id:'fr-permit',n:'W2',kind:'w',map:'le',px:36.0,py:84.4,name:'Permit Keys shipwreck',where:'Near Mile Zero Air Station. Go by boat',items:[
@@ -683,6 +697,7 @@ const aft=i=>AFT[i[0]]||0;
 const BEF={'c4-felipe':16,'c4-couple':8};
 const FROM={'fr-infernus':3,'fr-vitello':3,'fr-hellfire':3,'fr-tempesta':3,'fr-dexter':3,'fr-yago':3,'fr-randy':3,'fr-andy':3,'fr-tyrone':3,'fr-pete':4,'fr-squalo':4,'fr-cheetah':5};
 let CUR=2;
+for(const g of G)if(g.id==='fr-randylist')for(const i of g.items)FROM[i[0]]=i[0]==='rw-delivery'?4:3;
 const from=i=>FROM[i[0]]||1;
 let last2=10;{const v=ls('last2b');if(v!==null&&v!=='')last2=+v;else{const o=ls('last2');const M2={6:13,7:12,8:14,9:15,10:17,11:18};if(o!==null&&M2[+o])last2=M2[+o]}}
 let last3=0;{const v=ls('last3');if(v!==null&&v!=='')last3=+v}
