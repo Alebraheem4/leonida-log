@@ -552,12 +552,12 @@ const G=[
  {ch:4,id:'c4side',n:'+',kind:'x',name:'Side jobs to finish in Chapter 4',where:'No fixed pin',items:[
   ['c4-felipe',"“Bad Driver!” (Find Felipe)","Only if Felipe bailed during The Cartel Heist. After “Party Hard”, Andrea calls: go to Jacob's Tavern in Millport and chase him into the woods. Kill him for $20,000, or spare him and later collect his black Declasse '80 Impaler at the chapel by Lost Heaven Cemetery (registering it costs $1,050). You can't have both, so save first. Gone for good once you start “Power Play”.",'Missable',1],
   ['c4-pete',"Pilot Pete: KZ-59 rifle and hangar safe","Pete calls early in the chapter (after Pool Day) for “Passing the Torch” at Sundown Private Airfield. Before you board the plane, go through the red door into the back room of his hangar: the KZ-59 assault rifle is on the table and the safe code is 3718. The mission pays $12,000.",'Weapon',1],
-  ['c4-petejobs',"Pete's delivery jobs","After “Passing the Torch”, Pete offers delivery runs from airfields around Leonida. Drop all seven packages before the clock runs out for about $20,000 a run. Finish them before “Sunset”.",'Side mission',0],
-  ['c4-randy',"Randy's last two jobs: Mamba GT and Thrax","The '64 Mamba GT is in a guarded Leaf Links mansion: the Key Cloner won't work, so use the Snap Gun on the front doors and take the key from the bowl behind the sofa. The Thrax is at the Dalton Island Club car park (ferry from Waxman Island). Guides disagree on whether these lock when Chapter 4 ends, so do them before “Sunset”. Finishing Randy's list unlocks “Delivery Day”: $25,000, the Supply & Demand trophy and Raul's Tempesta.",'Vehicle',1],
+  ['c4-petejobs',"Pete's delivery jobs","After “Passing the Torch”, Pete offers delivery runs from airfields around Leonida. Drop all seven packages before the clock runs out for about $20,000 a run. Finish them before “Sunset”.",'Side mission',1],
+  ['c4-randy',"Randy's last jobs before Sunset","Guides disagree on whether Randy's last jobs, the '64 Mamba GT and the Thrax, lock when Chapter 4 ends, so do them before “Sunset”. The steps are in Free roam: the Mamba GT pin and Randy's Wish List, where you tick each car.",'Vehicle',1],
   ['c4-vaults',"Yasmani's bank vault jobs","Open after “VCIA Takedown”: follow the security van, tail the guard into the bank and clear the vault, deposit boxes and office safe (vault code 8529). You need the dye pack jammer from Chapter 3. Guides disagree on whether they stay open after Sunset, so do them before the note.",'Cash',0],
   ['c4-lawyer',"Keep $75,000 for Abe's fee","After “Lawyer Up” you pay Abe's $75,000 fee through BuckMe before Raul's next job, so set it aside before buying cars or guns.",'Cash',0],
   ['c4-sheepe',"Jack Sheepe H&L .38","Buy it at Biff's Gun Supply in Millport for $2,260 before Chapter 4 ends. Single source.",'Weapon',1],
-  ['c4-nft',"Eddie Acosta's NFT pitch (optional)","A rooftop party at Heathcliff Heights where Eddie asks you for $20,000: pay, intimidate him or refuse. Only during Chapter 4.",'Side mission',0]]},
+  ['c4-nft',"Eddie Acosta's NFT pitch (optional)","A rooftop party at Heathcliff Heights where Eddie asks you for $20,000: pay, intimidate him or refuse. Only during Chapter 4.",'Side mission',1]]},
  {ch:4,id:'c4story',n:'!',kind:'f',name:'Grab during story missions',where:'No fixed pin',items:[
   ['c4-couple',"Do couple activities before “Making Gainz”","Making Gainz sends Lucia undercover at Ajax Gym. From then until “VCIA Takedown”, Jason and Lucia can't be seen together in public, except in your Y Hotel suite.",'Note',0],
   ['c4-steroids',"Lucia's steroids (your choice)","During “Making Gainz” the gym bodybuilder offers them. Saying yes maxes Lucia's Strength and boosts melee damage, but changes her look for the rest of the chapter. Single source.",'Choice',0],
@@ -702,7 +702,7 @@ const AFT={'c5-penthouse':5,'c5-fee':5,'c4-desk':23,'c4-savings':23,'c4-sfb':7,'
  'med-swamp':15,'med-sand':15,'med-stone':15,'med-red':15,'med-wheel':15,'med-fall':15,'med-cliff':15,'med-sea':15,'med-summit':15};
 const DUR={'c4-steroids':8,'c4-nola':9,'c4-k17':18,'c4-lmg':23,'c2-drbill':12,'c3-halifax':4,'c3-club':10,'c3-monty':21,'c3-kalinga':22,'c3-bricks':24};
 const aft=i=>AFT[i[0]]||0;
-const BEF={'c4-felipe':16,'c4-couple':8};
+const BEF={'c4-felipe':16,'c4-couple':8,'c4-lawyer':6};
 const FROM={'fr-infernus':3,'fr-vitello':3,'fr-hellfire':3,'fr-tempesta':3,'fr-dexter':3,'fr-yago':3,'fr-randy':3,'fr-andy':3,'fr-tyrone':3,'fr-pete':4,'fr-squalo':4,'fr-cheetah':5};
 let CUR=2;
 for(const g of G)if(g.id==='fr-randylist')for(const i of g.items)FROM[i[0]]=i[0]==='rw-delivery'?4:3;
@@ -714,10 +714,11 @@ let last5=0;{const v=ls('last5');if(v!==null&&v!=='')last5=+v}
 const LA=c=>c===5?last5:c===4?last4:c===3?last3:last2;
 const setCUR=()=>{CUR=(last5>0||last4>=MIS[4].length)?5:(last4>0||last3>=MIS[3].length)?4:(last3>0||last2>=MIS[2].length)?3:2};setCUR();
 const setLA=(c,v)=>{if(c===5){last5=v;ls('last5',String(v))}else if(c===4){last4=v;ls('last4',String(v))}else if(c===3){last3=v;ls('last3',String(v))}else{last2=v;ls('last2b',String(v))}setCUR()};
+const over=c=>!!MIS[c]&&c<5&&(LA(c)>=PIDX(c)||CUR>c);
 const PIDX=c=>!MIS[c]?0:c===5?MIS[5].indexOf('Protective Custody')+1:c===4?MIS[4].indexOf('Sunset')+1:MIS[c].length;
 for(const g of G)for(const i of g.items){i._ch=g.ch;i._g=g}
 const status=i=>{const g=i._g;if(g.ch===0){const f=from(i);return f>CUR?['From Chapter '+f,'lock']:['Available now','now']}if(!MIS[g.ch])return null;const a=aft(i),du=DUR[i[0]],M=MIS[g.ch];
-  const L=LA(g.ch);if(a>=99)return['Chapter '+(g.ch+1),'lock'];const bf=BEF[i[0]];if(bf&&L>=bf)return['Closed at '+M[bf-1],'lock'];if(bf&&a<=L&&bf-L<=2)return['Before '+M[bf-1],'dur'];if(du&&L<du)return['During '+M[du-1],du-L<=2?'dur':'lock'];if(a<=L)return['Now','now'];return['After '+M[a-1],'lock']};
+  const L=LA(g.ch);const dn=isDone(i);if(!dn&&i[4]&&over(g.ch))return['Chapter over','lock',1];if(a>=99)return['Chapter '+(g.ch+1),'lock'];const bf=BEF[i[0]];if(!dn&&bf&&L>=bf)return['Closed at '+M[bf-1],'lock',1];if(bf&&a<=L&&bf-L<=2)return['Before '+M[bf-1],'dur'];if(du&&L<du)return['During '+M[du-1],du-L<=2?'dur':'lock'];if(!dn&&du&&L>=du)return['Missed in '+M[du-1],'lock',1];if(a<=L)return['Now','now'];return['After '+M[a-1],'lock']};
 const availNow=i=>{const s=status(i);return !s||s[1]==='now'||s[1]==='dur'};
 const minAft=g=>Math.min(...g.items.map(aft));const minFrom=g=>Math.min(...g.items.map(from));
 const STOPS=G.filter(g=>!g.jump).map((g,ix)=>[g,ix]).sort((a,b)=>a[0].ch!==b[0].ch?a[1]-b[1]:a[0].ch===2?(minAft(a[0])-minAft(b[0]))||(a[1]-b[1]):a[0].ch===0?(minFrom(a[0])-minFrom(b[0]))||(a[1]-b[1]):a[1]-b[1]).map(x=>x[0]);
@@ -922,10 +923,10 @@ function drawToday(){const S=scopeStops(),all=S.flatMap(g=>g.items),[n,t]=cnt(al
     h+=`<h1 class="wide">${st.sc===0?'Free roam':'Chapter 1'}</h1><p class="lead">${introOf(st.sc)}</p><p class="lead"><b>${n} of ${t}</b> done.</p>`+ponrHTML(st.sc,all,0,null);
   }
   const now=all.filter(i=>availNow(i)&&!isDone(i));
-  const tjOpen=TJ.some(j=>j.ch===st.sc&&!done[j.k||'tj-'+j.id]&&!(j.k&&BEF[j.k]&&LA(j.ch)>=BEF[j.k]))||X.tj.some(j=>j.ch===st.sc&&!done['tj-'+j.id]);if(tjOpen)h+=timedHTML(st.sc);
+  const tjOpen=TJ.some(j=>j.ch===st.sc&&!done[j.k||'tj-'+j.id]&&!over(j.ch)&&!(j.k&&BEF[j.k]&&LA(j.ch)>=BEF[j.k]))||X.tj.some(j=>j.ch===st.sc&&!done['tj-'+j.id]);if(tjOpen)h+=timedHTML(st.sc);
   h+=`<h2 class="wide">${MIS[st.sc]?'Grab now':'Still to find'}</h2>`;
   h+=now.length?`<ul class="list">${now.map(i=>row(i,{where:1})).join('')}</ul>`:`<div class="empty"><b>Nothing waiting</b>Everything you can do right now is done.</div>`;
-  if(MIS[st.sc]){const soon=all.filter(i=>!availNow(i)&&!isDone(i)&&aft(i)<99).slice(0,6);
+  if(MIS[st.sc]){const soon=all.filter(i=>!availNow(i)&&!isDone(i)&&aft(i)<99&&!(status(i)||[])[2]).slice(0,6);
     if(soon.length)h+=`<h2 class="wide">Coming up</h2><ul class="list">${soon.map(i=>row(i,{where:1,compact:1})).join('')}</ul>`}
   if(!tjOpen)h+=timedHTML(st.sc);
   $('v-today').innerHTML=h;
@@ -1236,7 +1237,7 @@ const TJ=[
  {ch:4,k:'c4-felipe',n:'“Bad Driver!” (Find Felipe)',w:'After Party Hard, if Felipe bailed in the heist. Gone once you start Power Play.'},
  {ch:4,k:'c4-petejobs',n:'Pete’s delivery jobs',w:'All seven packages before the clock runs out. Finish before Sunset.'}];
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
-function timedHTML(c){if(!c)return'';const tjGone=j=>j.k&&BEF[j.k]&&LA(j.ch)>=BEF[j.k],known=TJ.filter(j=>j.ch===c&&!tjGone(j)),own=X.tj.filter(j=>j.ch===c);
+function timedHTML(c){if(!c)return'';const tjGone=j=>over(j.ch)||(j.k&&BEF[j.k]&&LA(j.ch)>=BEF[j.k]),known=TJ.filter(j=>j.ch===c&&!tjGone(j)),own=X.tj.filter(j=>j.ch===c);
   const li=(k,n,w)=>`<li class="${done[k]?'done':''}"><label class="it"><input type="checkbox" data-k="${k}"${done[k]?' checked':''}><span><span class="t">${esc(n)}</span>${w}</span></label></li>`;
   return `<h2 class="wide">Jobs on a timer</h2><p class="rule">An hourglass on a map marker means the job has a deadline. The game doesn’t show how long, so do those first.</p>
   <ul class="list">${known.map(j=>li(j.k||'tj-'+j.id,j.n,`<span class="desc">${esc(j.w)}</span>`)).join('')}
