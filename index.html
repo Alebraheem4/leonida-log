@@ -356,6 +356,38 @@ input[type=checkbox].pop{animation:pop .42s cubic-bezier(.34,1.56,.64,1),burst .
 @media(min-width:700px){.fab{bottom:calc(24px + var(--dock) + 16px)}.toast{bottom:calc(24px + var(--dock) + 86px)}}
 @media (prefers-reduced-motion:reduce){.holdbtn.holding::before{transition:transform var(--hold) linear!important}}
 #scope{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.6fr);grid-auto-flow:row}#scope button{white-space:nowrap;padding:0 2px}
+/* ---------- visual polish (same look) ---------- */
+/* group placeholder: a compact strip instead of a 16:9 box with a big number */
+.scene:has(> .plain){aspect-ratio:auto;height:64px}
+.plain{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,var(--surf)) 0%,var(--surf) 85%)}
+.plain b{font-size:26px;flex:none;min-width:34px;text-align:center}
+.plain small{position:static;inset:auto;text-align:start;font-size:13px;line-height:1.3}
+/* locked rows: the title and chips step back, the text stays readable */
+li.locked .it{opacity:1}
+li.locked .t{color:var(--ink2)}
+li.locked .chips{opacity:.7}
+li.locked .desc{color:var(--ink3)}
+li.locked input[type=checkbox]{opacity:.6}
+/* scrollers show there is more */
+.steps,.dbsecs,.dbfil{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 32px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 32px),transparent 100%)}
+/* mission strip: done ones get a tick */
+.steps .d small::before{content:"✓ ";font-weight:800}
+.steps button{transition:transform .15s ease-out}.steps button:active{transform:scale(.97)}
+.widget .bar{height:6px;border-radius:3px}
+.widget .bar i{min-width:6px}
+/* headings with counts */
+.hcount{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 8px;margin-inline-start:10px;vertical-align:3px;border-radius:999px;background:var(--fill2);color:var(--ink2);font:700 13px/1 Archivo,sans-serif;font-stretch:100%;font-variant-numeric:tabular-nums}
+.lead{font-size:14.5px;line-height:1.5}
+.rule{margin:-2px 2px 12px}
+/* cards: one consistent edge */
+.list,details.stop,.dbr,.c100,.gcar,.gtile,.backup,.howto{box-shadow:inset 0 0 0 1px rgba(247,242,255,.05)}
+details.stop>summary{transition:background .15s}details.stop>summary:active{background:var(--fill)}
+/* the + button hides while you scroll down */
+.fab{transition:transform .28s cubic-bezier(.32,.72,0,1),opacity .2s}
+.fab.away{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
+/* desktop: the frame runs to the bottom so nothing shows under the dock */
+@media(min-width:700px){.phone{margin-bottom:0;min-height:calc(100dvh - 24px);border-radius:44px 44px 0 0}.dock{bottom:0;border-radius:0}.sheet{bottom:var(--dock)}.fab{bottom:calc(var(--dock) + 16px)}.toast{bottom:calc(var(--dock) + 86px)}}
+@media (prefers-reduced-motion:reduce){.fab.away{transform:none}}
 </style>
 </head>
 <body>
@@ -915,7 +947,7 @@ function drawToday(){const S=scopeStops(),all=S.flatMap(g=>g.items),[n,t]=cnt(al
     h+=`<div class="widget"><small>${nx?'Next mission':'Chapter '+st.sc+' done'}</small><div class="next wide">${esc(nx||(st.sc===2?'Head to Vice City':st.sc===5?'Story finished':'On to Chapter '+(st.sc+1)))}</div>
       <div class="bar"><i style="width:${(L/M.length*100).toFixed(0)}%"></i></div><div class="meta2"><span>Mission ${Math.min(L+1,M.length)} of ${M.length}</span><span>${n} of ${t} items</span></div>
       <ol class="steps" id="steps">${M.map((m,ix)=>{const k=ix+1,c=k<=L?'d':k===L+1?'n':'';return `<li><button data-m="${k}" class="${c}"><small>${k<=L?'Done':k===L+1?'Next up':'Mission '+k}</small><span>${esc(m)}</span></button></li>`}).join('')}</ol></div>
-      <p class="lead" style="margin-top:10px">Finished a mission? Tap it above. ${st.sc===2?'Behind on Payments, Slam Dunk and Daily Driver can come in any order.':st.sc===5?'Tick each mission as you finish it.':st.sc===4?'Jason and Lucia split up for much of Chapter 4, so missions open in a different order: just tick the ones you have done.':'Some Chapter 3 missions open in a different order: just tick the ones you have done.'}</p>`;
+      <p class="lead" style="margin-top:10px">Finished a mission? Tap it. ${st.sc===2?'Behind on Payments, Slam Dunk and Daily Driver can come in any order.':st.sc===5?'Tick each mission as you finish it.':st.sc===4?'Jason and Lucia split up for much of Chapter 4, so tick missions in any order.':'Some open in a different order: tick the ones you’ve done.'}</p>`;
     const warn=all.filter(i=>DUR[i[0]]>L&&DUR[i[0]]<=L+2&&!isDone(i));
     for(const i of warn)h+=`<div class="warn">${warnIc}<span>Coming up: during ${esc(M[DUR[i[0]]-1])}, grab ${esc(i[1])}.</span></div>`;
     h+=ponrHTML(st.sc,all,L,M);
@@ -924,10 +956,10 @@ function drawToday(){const S=scopeStops(),all=S.flatMap(g=>g.items),[n,t]=cnt(al
   }
   const now=all.filter(i=>availNow(i)&&!isDone(i));
   const tjOpen=TJ.some(j=>j.ch===st.sc&&!done[j.k||'tj-'+j.id]&&!over(j.ch)&&!(j.k&&BEF[j.k]&&LA(j.ch)>=BEF[j.k]))||X.tj.some(j=>j.ch===st.sc&&!done['tj-'+j.id]);if(tjOpen)h+=timedHTML(st.sc);
-  h+=`<h2 class="wide">${MIS[st.sc]?'Grab now':'Still to find'}</h2>`;
+  h+=`<h2 class="wide">${MIS[st.sc]?'Grab now':'Still to find'}${now.length?`<span class="hcount">${now.length}</span>`:''}</h2>`;
   h+=now.length?`<ul class="list">${now.map(i=>row(i,{where:1})).join('')}</ul>`:`<div class="empty"><b>Nothing waiting</b>Everything you can do right now is done.</div>`;
   if(MIS[st.sc]){const soon=all.filter(i=>!availNow(i)&&!isDone(i)&&aft(i)<99&&!(status(i)||[])[2]).slice(0,6);
-    if(soon.length)h+=`<h2 class="wide">Coming up</h2><ul class="list">${soon.map(i=>row(i,{where:1,compact:1})).join('')}</ul>`}
+    if(soon.length)h+=`<h2 class="wide">Coming up<span class="hcount">${soon.length}</span></h2><ul class="list">${soon.map(i=>row(i,{where:1,compact:1})).join('')}</ul>`}
   if(!tjOpen)h+=timedHTML(st.sc);
   $('v-today').innerHTML=h;
   const cur=$('v-today').querySelector('.steps .n');if(cur)requestAnimationFrame(()=>cur.scrollIntoView({block:'nearest',inline:'center'}));
@@ -1021,7 +1053,7 @@ $('dropmap').addEventListener('click',async()=>{const old=realImg;realImg=null;m
 $('mode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;ls('mode',mode);drawMap()});
 
 /* ---------- top & tabs ---------- */
-function drawTop(){const all=scopeStops().flatMap(g=>g.items),[n,t]=cnt(all),p=t?n/t:0;$('batt').style.setProperty('--p',p.toFixed(3));$('pct').textContent=Math.round(p*100)+'%';$('batt').title=`${n} of ${t} done in ${scopeName()}`;
+function drawTop(){const all=scopeStops().flatMap(g=>g.items),[n,t]=cnt(all),p=t?n/t:0;$('batt').style.setProperty('--p',p.toFixed(3));$('pct').textContent=Math.round(p*100)+'% done';$('batt').title=`${n} of ${t} done in ${scopeName()}`;
   for(const b of $('scope').querySelectorAll('button'))b.setAttribute('aria-selected',+b.dataset.sc===st.sc)}
 
 const POS={};
@@ -1121,6 +1153,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dbt],[data
   const a=['dbt','sc','f','dbs'].find(x=>b.dataset[x]!==undefined),sel=`[data-${a}="${b.dataset[a]}"]`;haptic('tap');
   setTimeout(()=>{const el=document.querySelector(sel);if(el)el.animate([{transform:'scale(.92)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:320,easing:'cubic-bezier(.34,1.56,.64,1)'})},0)},true);
 /* 9, 11. plus menu on liquid glass */
+{let lastY=scrollY,tick=0;addEventListener('scroll',()=>{if(tick)return;tick=requestAnimationFrame(()=>{tick=0;const y=scrollY,f=$('fab');if(!f)return;
+  if($('fabbtn').getAttribute('aria-expanded')==='true'){lastY=y;return}
+  if(y<80||y<lastY-6)f.classList.remove('away');else if(y>lastY+6)f.classList.add('away');lastY=y})},{passive:true})}
 function fabClose(){const b=$('fabbtn');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Quick actions');$('fabmenu').hidden=true}
 $('fabbtn').addEventListener('click',()=>{const b=$('fabbtn'),open=b.getAttribute('aria-expanded')!=='true';if(!open){fabClose();return}
   b.setAttribute('aria-expanded','true');b.setAttribute('aria-label','Close quick actions');$('fabmenu').hidden=false;haptic('tap');$('fabmenu').querySelector('button').focus()});
@@ -1239,7 +1274,7 @@ const TJ=[
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
 function timedHTML(c){if(!c)return'';const tjGone=j=>over(j.ch)||(j.k&&BEF[j.k]&&LA(j.ch)>=BEF[j.k]),known=TJ.filter(j=>j.ch===c&&!tjGone(j)),own=X.tj.filter(j=>j.ch===c);
   const li=(k,n,w)=>`<li class="${done[k]?'done':''}"><label class="it"><input type="checkbox" data-k="${k}"${done[k]?' checked':''}><span><span class="t">${esc(n)}</span>${w}</span></label></li>`;
-  return `<h2 class="wide">Jobs on a timer</h2><p class="rule">An hourglass on a map marker means the job has a deadline. The game doesn’t show how long, so do those first.</p>
+  return `<h2 class="wide">Jobs on a timer</h2><p class="rule">An hourglass on a marker means a deadline, and the game doesn’t say how long. Do these first.</p>
   <ul class="list">${known.map(j=>li(j.k||'tj-'+j.id,j.n,`<span class="desc">${esc(j.w)}</span>`)).join('')}
   ${own.map(j=>`<li class="${done['tj-'+j.id]?'done':''}"><div class="it"><input type="checkbox" data-k="tj-${j.id}"${done['tj-'+j.id]?' checked':''} aria-label="Done"><span><span class="t">${esc(j.n)}</span><span class="where">You added it ${ago(j.t)} (real time)</span><button class="reset" data-tjrm="${j.id}">Remove job</button></span></div></li>`).join('')}
   <li><form class="tjadd" data-tjadd="${c}" novalidate><label class="flabel" for="tjn${c}">Add a job you saw with an hourglass</label><div class="tjrow"><input id="tjn${c}" name="n" maxlength="60" placeholder="Example: Bret deck 2" aria-describedby="tjm${c}"><button class="btn p">Add job</button></div><span class="fmsg" id="tjm${c}"></span></form></li></ul>`}
