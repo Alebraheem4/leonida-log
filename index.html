@@ -355,14 +355,14 @@ input[type=checkbox].pop{animation:pop .42s cubic-bezier(.34,1.56,.64,1),burst .
 #v-today,#v-list,#v-map,#v-garage{padding-bottom:84px}
 @media(min-width:700px){.fab{bottom:calc(24px + var(--dock) + 16px)}.toast{bottom:calc(24px + var(--dock) + 86px)}}
 @media (prefers-reduced-motion:reduce){.holdbtn.holding::before{transition:transform var(--hold) linear!important}}
-#scope{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.45fr);grid-auto-flow:row}#scope button{white-space:nowrap}
+#scope{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.6fr);grid-auto-flow:row}#scope button{white-space:nowrap;padding:0 2px}
 </style>
 </head>
 <body>
 <div class="phone">
   <header class="top">
     <div class="status"><span class="batt" id="batt"><i></i><span id="pct">0%</span></span><span id="sync" class="sync">On this device</span></div>
-    <div class="seg" role="tablist" aria-label="Chapter" id="scope"><button role="tab" data-sc="1" aria-selected="false" aria-label="Chapter 1">Ch. 1</button><button role="tab" data-sc="2" aria-selected="true" aria-label="Chapter 2">Ch. 2</button><button role="tab" data-sc="3" aria-selected="false" aria-label="Chapter 3">Ch. 3</button><button role="tab" data-sc="4" aria-selected="false" aria-label="Chapter 4">Ch. 4</button><button role="tab" data-sc="0" aria-selected="false">Free roam</button></div>
+    <div class="seg" role="tablist" aria-label="Chapter" id="scope"><button role="tab" data-sc="1" aria-selected="false" aria-label="Chapter 1">Ch. 1</button><button role="tab" data-sc="2" aria-selected="true" aria-label="Chapter 2">Ch. 2</button><button role="tab" data-sc="3" aria-selected="false" aria-label="Chapter 3">Ch. 3</button><button role="tab" data-sc="4" aria-selected="false" aria-label="Chapter 4">Ch. 4</button><button role="tab" data-sc="5" aria-selected="false" aria-label="Chapter 5">Ch. 5</button><button role="tab" data-sc="0" aria-selected="false">Free roam</button></div>
   </header>
 
   <section class="view" id="v-today"></section>
@@ -565,6 +565,14 @@ const G=[
   ['c4-k17',"DWNPLY's K17","In “Headliners” at Club VYB, choose to Stay in the Club when Dre'Quan contacts you. From the DJ booth go left, pass the first staircase, take the right-hand door before the second staircase into the storage room, then the next door into the studio: it's on the floor. Leaving the club loses it. Single source.",'Weapon',1],
   ['c4-lmg',"Francisco's LMG 6","In “VCIA Takedown”, during Defend Andrea in La Perle, it's on the ground behind the van and the concrete bags. Grab it before you get in the van.",'Weapon',1],
   ['c4-save','Make backup saves',"Save in a spare slot after “Lawyer Up” (for Shayna), before choosing Felipe's fate, and before the Y Hotel front desk note.",'Save',1]]},
+ {ch:5,id:'c5abe',n:'!',kind:'f',name:'Before you meet Abe',where:'No fixed pin',items:[
+  ['c5-vcbaby',"Say yes to Mattia (“VC Baby”)","“VC Baby” only happens if you agree to help Mattia. Turn him down twice and it never happens. Single source.",'Missable',1],
+  ['c5-penthouse',"Move into Giorgio's penthouse","It becomes your home after “Operation Savage Glory”. His Sky Garage lets you drive his cars and store your own.",'Home',0],
+  ['c5-fee',"Pay Abe's $150,000","His second bill, paid through BuckMe like the first. The finale waits until it's paid.",'Cash',0],
+  ['c5-savings',"Fill Family Savings","Guides say your savings total counts toward the ending. One sets the goal at $2,000,000, and another says maxed savings drops a $200,000 bonus into checking after the credits.",'Cash',0],
+  ['c5-profile',"Set your Criminal Profile","Your Criminal Profile from the whole game feeds the ending, and one guide adds your relationship. Get them where you want before you meet Abe.",'Ending',0],
+  ['c5-jobs',"Finish one-character side jobs","Do jobs that need a specific character, like Bret's hunting jobs for Jason, while you can still switch freely.",'Side mission',0],
+  ['c5-save','Make backup saves',"Save in a spare slot before you press Proceed at Abe's office, and again before “The End of the Road”. After the credits you're put back just before the Proceed choice, so you only need the older save to change your savings or Criminal Profile.",'Save',1]]},
  {ch:0,id:'fr-randylist',n:'R',kind:'c',name:"Randy's Wish List: the other cars",where:"Deliver to Leonida Auto World, Balsero. The Infernus, Vitello, Hellfire, Furia, Tempesta, Banshee, Toros, Paragon, Growler and Mamba GT are pinned on the map",items:[
   ['rw-tips',"How Randy pays, and a shortcut","Randy pays the car's value minus damage, plus up to $10,000 for a clean car, so repair first: the gas station across from his showroom fixes cars at a pump. Cars without a map marker aren't guaranteed on every visit, so scan with WAiNK to check Randy wants it. One player found 10 list cars at the Ocean View Poolside Bar in Ocean Beach, and a save and reload respawns them.",'Tip',0],
   ['rw-coquette',"Invetero Coquette D10","Restricted docks on Waxman Island, once Randy gives you the hint. An armed crew is inside: climb a container in the north-east corner to get in.",'Car',0],
@@ -689,8 +697,8 @@ const isDone=i=>units(i).every(k=>done[k]);
 const $=id=>document.getElementById(id);
 for(const g of G)if(g.short==null)g.short='';
 const PERSON={shirley:'Shirley',peggy:'Peggy',hamlet:'Kirk',kirk2:'Kirk',wrecks:'Kenton',lummox:'Bret',watson:'Wyman',later:'Kenton'};
-const MIS={4:["Ocean Beach","Another Life","Company Cars","Lawyer Up","Party Hard","Heavy Lifting","Photo/Shoot","Making Gainz","Watch It","Cash Injections","Amateur Hour","Dirty Work","Too Much Baggage","Adventures In Babysitting","Fresh Evidence","Power Play","Child's Play","Headliners","Close Surveillance","Delivery Method","Team Building","Fully Catered","VCIA Takedown","Sunset","Starting From Zero"],3:['Welcome to Vice City',"Dealer's Choice",'Meet the Heders','Dubious Provenance','Mami Knows Best','South Leonida Real Estate','Tyrone','Here, Kitty Kitty','Car Service','Top Billing','Boobie Time','First Impressions','Caught Slipping','Crosstown Traffic','Credit Check',"Clonin' Keys, Makin' Gs",'Sinfrontera National Bank','Security Expert','Ride or Die','Company Property','The Missing Link','Safe Word','Cooties','Bricked Up','Hidden Charges','The Cartel Heist'],2:["What's in the Bag?",'Take Care of Jason','Overnight Charges','Just Moved In',"Girls' Trip",'Moses','New Look','How Do I Look?','Painkiller Supplier','Ambulance Chaser','Behind on Payments','Slam Dunk','Daily Driver','Breakfast Run','Coffee Break','Prepare for Vice City','Afternoon Delight','Checking Out']};
-const AFT={'c4-desk':23,'c4-savings':23,'c4-sfb':7,'c4-shayna':4,'c4-felipe':5,'c4-pete':2,'c4-petejobs':2,'c4-randy':1,'c4-vaults':23,'c4-lawyer':4,'c4-sheepe':1,'c4-nft':1,'c3-laptop':1,'c3-mag1':1,'c3-mag2':1,'c3-growler':1,'c3-yhotel':1,'c3-yago':15,'c3-delights':15,'c3-randy':16,'c3-paynspray':1,'c2-gun':5,'c2-moses':6,'c2-mosesjobs':13,'c2-kyle':10,'c2-drbill':11,'c2-bowl':15,'c2-shotgun':15,'c2-scrapper':15,'c2-buggy':15,'c2-bret':15,'c2-mud':15,'c2-15k':15,'c2-pool':17,'c2-save':17,'c2-kenton':99,
+const MIS={5:["Bird In The Hand","Taking Liberties","VC Baby","Doggie Bag","Operation Savage Glory","Protective Custody","The End Of The Road"],4:["Ocean Beach","Another Life","Company Cars","Lawyer Up","Party Hard","Heavy Lifting","Photo/Shoot","Making Gainz","Watch It","Cash Injections","Amateur Hour","Dirty Work","Too Much Baggage","Adventures In Babysitting","Fresh Evidence","Power Play","Child's Play","Headliners","Close Surveillance","Delivery Method","Team Building","Fully Catered","VCIA Takedown","Sunset","Starting From Zero"],3:['Welcome to Vice City',"Dealer's Choice",'Meet the Heders','Dubious Provenance','Mami Knows Best','South Leonida Real Estate','Tyrone','Here, Kitty Kitty','Car Service','Top Billing','Boobie Time','First Impressions','Caught Slipping','Crosstown Traffic','Credit Check',"Clonin' Keys, Makin' Gs",'Sinfrontera National Bank','Security Expert','Ride or Die','Company Property','The Missing Link','Safe Word','Cooties','Bricked Up','Hidden Charges','The Cartel Heist'],2:["What's in the Bag?",'Take Care of Jason','Overnight Charges','Just Moved In',"Girls' Trip",'Moses','New Look','How Do I Look?','Painkiller Supplier','Ambulance Chaser','Behind on Payments','Slam Dunk','Daily Driver','Breakfast Run','Coffee Break','Prepare for Vice City','Afternoon Delight','Checking Out']};
+const AFT={'c5-penthouse':5,'c5-fee':5,'c4-desk':23,'c4-savings':23,'c4-sfb':7,'c4-shayna':4,'c4-felipe':5,'c4-pete':2,'c4-petejobs':2,'c4-randy':1,'c4-vaults':23,'c4-lawyer':4,'c4-sheepe':1,'c4-nft':1,'c3-laptop':1,'c3-mag1':1,'c3-mag2':1,'c3-growler':1,'c3-yhotel':1,'c3-yago':15,'c3-delights':15,'c3-randy':16,'c3-paynspray':1,'c2-gun':5,'c2-moses':6,'c2-mosesjobs':13,'c2-kyle':10,'c2-drbill':11,'c2-bowl':15,'c2-shotgun':15,'c2-scrapper':15,'c2-buggy':15,'c2-bret':15,'c2-mud':15,'c2-15k':15,'c2-pool':17,'c2-save':17,'c2-kenton':99,
  'med-swamp':15,'med-sand':15,'med-stone':15,'med-red':15,'med-wheel':15,'med-fall':15,'med-cliff':15,'med-sea':15,'med-summit':15};
 const DUR={'c4-steroids':8,'c4-nola':9,'c4-k17':18,'c4-lmg':23,'c2-drbill':12,'c3-halifax':4,'c3-club':10,'c3-monty':21,'c3-kalinga':22,'c3-bricks':24};
 const aft=i=>AFT[i[0]]||0;
@@ -702,10 +710,11 @@ const from=i=>FROM[i[0]]||1;
 let last2=10;{const v=ls('last2b');if(v!==null&&v!=='')last2=+v;else{const o=ls('last2');const M2={6:13,7:12,8:14,9:15,10:17,11:18};if(o!==null&&M2[+o])last2=M2[+o]}}
 let last3=0;{const v=ls('last3');if(v!==null&&v!=='')last3=+v}
 let last4=0;{const v=ls('last4');if(v!==null&&v!=='')last4=+v}
-const LA=c=>c===4?last4:c===3?last3:last2;
-const setCUR=()=>{CUR=(last4>0||last3>=MIS[3].length)?4:(last3>0||last2>=MIS[2].length)?3:2};setCUR();
-const setLA=(c,v)=>{if(c===4){last4=v;ls('last4',String(v))}else if(c===3){last3=v;ls('last3',String(v))}else{last2=v;ls('last2b',String(v))}setCUR()};
-const PIDX=c=>!MIS[c]?0:c===4?MIS[4].indexOf('Sunset')+1:MIS[c].length;
+let last5=0;{const v=ls('last5');if(v!==null&&v!=='')last5=+v}
+const LA=c=>c===5?last5:c===4?last4:c===3?last3:last2;
+const setCUR=()=>{CUR=(last5>0||last4>=MIS[4].length)?5:(last4>0||last3>=MIS[3].length)?4:(last3>0||last2>=MIS[2].length)?3:2};setCUR();
+const setLA=(c,v)=>{if(c===5){last5=v;ls('last5',String(v))}else if(c===4){last4=v;ls('last4',String(v))}else if(c===3){last3=v;ls('last3',String(v))}else{last2=v;ls('last2b',String(v))}setCUR()};
+const PIDX=c=>!MIS[c]?0:c===5?MIS[5].indexOf('Protective Custody')+1:c===4?MIS[4].indexOf('Sunset')+1:MIS[c].length;
 for(const g of G)for(const i of g.items){i._ch=g.ch;i._g=g}
 const status=i=>{const g=i._g;if(g.ch===0){const f=from(i);return f>CUR?['From Chapter '+f,'lock']:['Available now','now']}if(!MIS[g.ch])return null;const a=aft(i),du=DUR[i[0]],M=MIS[g.ch];
   const L=LA(g.ch);if(a>=99)return['Chapter '+(g.ch+1),'lock'];const bf=BEF[i[0]];if(bf&&L>=bf)return['Closed at '+M[bf-1],'lock'];if(bf&&a<=L&&bf-L<=2)return['Before '+M[bf-1],'dur'];if(du&&L<du)return['During '+M[du-1],du-L<=2?'dur':'lock'];if(a<=L)return['Now','now'];return['After '+M[a-1],'lock']};
@@ -871,7 +880,7 @@ const art=(g,ratio)=>{const p=realImg?realXY(g):null;
 
 /* ---------- state ---------- */
 const st={sc:2,tab:'today',f:'all'};
-{const v=ls('sc');if(v!==null&&/^[0-4]$/.test(v))st.sc=+v;const f=ls('f');if(f)st.f=f}
+{const v=ls('sc');if(v!==null&&/^[0-5]$/.test(v))st.sc=+v;const f=ls('f');if(f)st.f=f}
 const inScope=g=>g.ch===st.sc;
 const scopeStops=()=>STOPS.filter(inScope);
 const scopeName=()=>st.sc===0?'Free roam':'Chapter '+st.sc;
@@ -880,7 +889,8 @@ const INTRO={1:'Everything to get before you start <b>“Tourist Trap”</b>, th
  2:'Everything to get before you start <b>“Checking Out”</b> (on the map as “Move to Vice City”). It ends the chapter and the Starlet Motel stops being your home. Unlike Chapter 1, you keep your cash, bank balance and registered cars.',
  0:'Free guns, rare cars and Easter eggs that stay in the world, so they never lock you out. Some only open up in a later chapter: those are tagged “From Chapter 3” and so on, and sorted to the bottom. You’re in Chapter {CUR}, so everything tagged “Available now” you can get today.',
  3:'Everything to get before you start <b>“The Cartel Heist”</b>. At the end, “Go Now” ends the chapter at once, while “Hang Out” keeps free roam until you go back into the apartment. Moving out at the start of Chapter 4 locks the Bayside apartment and the Y Hotel driveway cars.',
- 4:'Everything to get before you pick up the note at the Y Hotel front desk, which starts <b>“Sunset”</b>. “Starting From Zero” follows with no free roam in between, and timed side jobs end. You keep your money, cars and weapons.'};
+ 4:'Everything to get before you pick up the note at the Y Hotel front desk, which starts <b>“Sunset”</b>. “Starting From Zero” follows with no free roam in between, and timed side jobs end. You keep your money, cars and weapons.',
+ 5:'Everything to sort out before you press <b>Proceed</b> at Abe’s office, which starts <b>“Protective Custody”</b> and then “The End of the Road”. After the credits you’re put back just before that choice with free roam open, so side content isn’t lost, but your savings and Criminal Profile shape the ending.'};
 const introOf=c=>(INTRO[c]||'').replace('{CUR}',CUR);
 let collapsed=new Set();{try{collapsed=new Set(JSON.parse(ls('closed')||'[]'))}catch(_){}}
 const saveClosed=()=>ls('closed',JSON.stringify([...collapsed]));
@@ -901,10 +911,10 @@ const warnIc='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-
 function drawToday(){const S=scopeStops(),all=S.flatMap(g=>g.items),[n,t]=cnt(all);
   let h='';
   if(MIS[st.sc]){const M=MIS[st.sc],L=LA(st.sc),nx=M[L];
-    h+=`<div class="widget"><small>${nx?'Next mission':'Chapter '+st.sc+' done'}</small><div class="next wide">${esc(nx||(st.sc===2?'Head to Vice City':'On to Chapter '+(st.sc+1)))}</div>
+    h+=`<div class="widget"><small>${nx?'Next mission':'Chapter '+st.sc+' done'}</small><div class="next wide">${esc(nx||(st.sc===2?'Head to Vice City':st.sc===5?'Story finished':'On to Chapter '+(st.sc+1)))}</div>
       <div class="bar"><i style="width:${(L/M.length*100).toFixed(0)}%"></i></div><div class="meta2"><span>Mission ${Math.min(L+1,M.length)} of ${M.length}</span><span>${n} of ${t} items</span></div>
       <ol class="steps" id="steps">${M.map((m,ix)=>{const k=ix+1,c=k<=L?'d':k===L+1?'n':'';return `<li><button data-m="${k}" class="${c}"><small>${k<=L?'Done':k===L+1?'Next up':'Mission '+k}</small><span>${esc(m)}</span></button></li>`}).join('')}</ol></div>
-      <p class="lead" style="margin-top:10px">Finished a mission? Tap it above. ${st.sc===2?'Behind on Payments, Slam Dunk and Daily Driver can come in any order.':st.sc===4?'Jason and Lucia split up for much of Chapter 4, so missions open in a different order: just tick the ones you have done.':'Some Chapter 3 missions open in a different order: just tick the ones you have done.'}</p>`;
+      <p class="lead" style="margin-top:10px">Finished a mission? Tap it above. ${st.sc===2?'Behind on Payments, Slam Dunk and Daily Driver can come in any order.':st.sc===5?'Tick each mission as you finish it.':st.sc===4?'Jason and Lucia split up for much of Chapter 4, so missions open in a different order: just tick the ones you have done.':'Some Chapter 3 missions open in a different order: just tick the ones you have done.'}</p>`;
     const warn=all.filter(i=>DUR[i[0]]>L&&DUR[i[0]]<=L+2&&!isDone(i));
     for(const i of warn)h+=`<div class="warn">${warnIc}<span>Coming up: during ${esc(M[DUR[i[0]]-1])}, grab ${esc(i[1])}.</span></div>`;
     h+=ponrHTML(st.sc,all,L,M);
@@ -1117,7 +1127,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#fab'))fabClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('fabbtn').getAttribute('aria-expanded')==='true'){fabClose();$('fabbtn').focus()}});
 $('fabmenu').addEventListener('click',async e=>{const it=e.target.closest('[data-fab]');if(!it)return;const a=it.dataset.fab;fabClose();
   if(a==='job'){const c=st.sc||CUR;if(st.sc!==c)document.querySelector(`[data-sc="${c}"]`).click();show('today',true);requestAnimationFrame(()=>{const i=$('tjn'+c);if(i){i.scrollIntoView({block:'center'});i.focus()}})}
-  if(a==='copy'){try{await navigator.clipboard.writeText(JSON.stringify({v:1,done,x:X,last2b:last2,last3b:last3,last4b:last4}));haptic('success');toast('Progress copied. Paste it on your other device.')}catch(_){show('list',true);$('bcopy').click()}}
+  if(a==='copy'){try{await navigator.clipboard.writeText(JSON.stringify({v:1,done,x:X,last2b:last2,last3b:last3,last4b:last4,last5b:last5}));haptic('success');toast('Progress copied. Paste it on your other device.')}catch(_){show('list',true);$('bcopy').click()}}
   if(a==='paste'){show('list',true);$('bpaste').click();requestAnimationFrame(()=>$('pbox').scrollIntoView({block:'center'}))}
   if(a==='map'){show('map',true);if(realImg)toast('The official map is already loaded');else $('mapfile').click()}});
 
@@ -1195,11 +1205,11 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.dataset.dbf){
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.dbr')&&d.open&&d.dataset.k.startsWith('v-'))paintDP(d.dataset.k)},true);
 
 /* ---------- backup ---------- */
-$('bcopy').addEventListener('click',async()=>{const code=JSON.stringify({v:1,done,x:X,last2b:last2,last3b:last3,last4b:last4});try{await navigator.clipboard.writeText(code);swapLabel($('bcopy'),CHECK+'Copied');live('Copied');haptic('success')}catch(_){$('pbox').hidden=false;$('ptext').value=code;$('ptext').select();$('pmsg').textContent='Copy the code above'}setTimeout(()=>swapLabel($('bcopy'),'Copy my progress'),2000)});
+$('bcopy').addEventListener('click',async()=>{const code=JSON.stringify({v:1,done,x:X,last2b:last2,last3b:last3,last4b:last4,last5b:last5});try{await navigator.clipboard.writeText(code);swapLabel($('bcopy'),CHECK+'Copied');live('Copied');haptic('success')}catch(_){$('pbox').hidden=false;$('ptext').value=code;$('ptext').select();$('pmsg').textContent='Copy the code above'}setTimeout(()=>swapLabel($('bcopy'),'Copy my progress'),2000)});
 const pgate=()=>{const has=!!$('ptext').value.trim();$('pload').disabled=!has;$('phint').hidden=has};$('ptext').addEventListener('input',pgate);
 $('bpaste').addEventListener('click',()=>{$('pbox').hidden=false;$('ptext').value='';$('pmsg').textContent='';pgate();$('ptext').focus()});
 $('pload').addEventListener('click',()=>{try{const r=JSON.parse($('ptext').value.trim());if(!r||typeof r.done!=='object')throw 0;
-  let n=0;for(const k in r.done)if(r.done[k]&&!done[k]){done[k]=1;n++}if(typeof r.last2b==='number'&&r.last2b>last2)setLA(2,r.last2b);if(typeof r.last3b==='number'&&r.last3b>last3)setLA(3,r.last3b);if(typeof r.last4b==='number'&&r.last4b>last4)setLA(4,r.last4b);xmerge(r.x,true);save();refresh();$('ptext').removeAttribute('aria-invalid');$('pmsg').textContent=`Loaded: ${n} new ticks added.`;swapLabel($('pload'),CHECK+'Loaded','Load progress');haptic('success')}
+  let n=0;for(const k in r.done)if(r.done[k]&&!done[k]){done[k]=1;n++}if(typeof r.last2b==='number'&&r.last2b>last2)setLA(2,r.last2b);if(typeof r.last3b==='number'&&r.last3b>last3)setLA(3,r.last3b);if(typeof r.last4b==='number'&&r.last4b>last4)setLA(4,r.last4b);if(typeof r.last5b==='number'&&r.last5b>last5)setLA(5,r.last5b);xmerge(r.x,true);save();refresh();$('ptext').removeAttribute('aria-invalid');$('pmsg').textContent=`Loaded: ${n} new ticks added.`;swapLabel($('pload'),CHECK+'Loaded','Load progress');haptic('success')}
   catch(_){$('ptext').setAttribute('aria-invalid','true');shake($('ptext'));$('pmsg').textContent="That code didn't work. Copy it again on your other device and paste the whole thing."}});
 
 /* ---------- extras: point of no return, timed jobs, my garage, 100%, hunting ---------- */
@@ -1211,7 +1221,7 @@ function xmerge(r,merge){if(!r)return;
   try{localStorage.setItem(KEY+'-x',JSON.stringify(X))}catch(_){}}
 
 /* point of no return */
-const PONR={1:['Tourist Trap',''],2:['Checking Out','It starts when you use the bathroom door in your motel room.'],3:['The Cartel Heist','At the end, pick “Hang Out” to keep free roam until you go back into the apartment. “Go Now” ends the chapter at once.'],4:['Sunset','It starts when you pick up the note at the Y Hotel front desk after VCIA Takedown, and “Starting From Zero” follows with no free roam in between.']};
+const PONR={1:['Tourist Trap',''],2:['Checking Out','It starts when you use the bathroom door in your motel room.'],3:['The Cartel Heist','At the end, pick “Hang Out” to keep free roam until you go back into the apartment. “Go Now” ends the chapter at once.'],4:['Sunset','It starts when you pick up the note at the Y Hotel front desk after VCIA Takedown, and “Starting From Zero” follows with no free roam in between.'],5:['Protective Custody','It starts when you press Proceed at Abe’s office door, and “The End of the Road” follows. After the credits you’re put back just before that choice.']};
 function ponrHTML(c,all,L,M){const p=PONR[c];if(!p)return'';const P=PIDX(c);if(M&&(L<P-3||L>=P))return'';
   const left=all.filter(i=>i[4]&&!isDone(i)).length,last=M&&L===P-1;
   return `<div class="ponr">${warnIc}<div><b>${last?'Next mission is the point of no return':'Point of no return coming up'}: “${esc(p[0])}”</b><span>${left?`${left} missable ${left===1?'item':'items'} not ticked yet.`:'Every missable item is ticked.'} Make a manual save in a spare slot before you start it.${p[1]?' '+p[1]:''}</span>${left?`<button class="btn s" data-go="miss">Show missable items</button>`:''}${M&&last?`<div class="slide"><input type="range" min="0" max="100" value="0" data-slide="${P}" aria-label="Slide to mark ${esc(p[0])} done"><span aria-hidden="true">Slide when it’s done ›</span></div>`:''}</div></div>`}
@@ -1276,7 +1286,7 @@ const areasOf=x=>(x.loc||'').replace(/^Best spots:\s*/i,'').replace(/\.\s*$/,'')
 
 /* ---------- account sync ---------- */
 const SY={ref:null,merged:false,busy:false,dirty:false,lastT:0,timer:0};
-const pack=()=>({done:{...done},x:X,last2b:last2,last3b:last3,last4b:last4,sc:st.sc,f:st.f,closed:[...collapsed],t:Date.now()});
+const pack=()=>({done:{...done},x:X,last2b:last2,last3b:last3,last4b:last4,last5b:last5,sc:st.sc,f:st.f,closed:[...collapsed],t:Date.now()});
 window.queueSync=()=>{if(!SY.ref||!SY.merged)return;SY.dirty=true;clearTimeout(SY.timer);SY.timer=setTimeout(flush,700)};
 async function flush(){if(!SY.ref||SY.busy||!SY.dirty)return;SY.busy=true;SY.dirty=false;const body=pack();SY.lastT=body.t;
   try{await SY.ref.set(body);$('sync').textContent='Saved to your account';$('sync').className='sync on'}
@@ -1284,9 +1294,9 @@ async function flush(){if(!SY.ref||SY.busy||!SY.dirty)return;SY.busy=true;SY.dir
   SY.busy=false;if(SY.dirty)flush()}
 function applyRemote(r,merge){r=r||{};const rd=r.done||{};xmerge(r.x,merge);
   if(!merge)done={};for(const k in rd)if(rd[k])done[k]=1;
-  if(typeof r.last2b==='number')last2=merge?Math.max(last2,r.last2b):r.last2b;if(typeof r.last3b==='number')last3=merge?Math.max(last3,r.last3b):r.last3b;if(typeof r.last4b==='number')last4=merge?Math.max(last4,r.last4b):r.last4b;setCUR();
+  if(typeof r.last2b==='number')last2=merge?Math.max(last2,r.last2b):r.last2b;if(typeof r.last3b==='number')last3=merge?Math.max(last3,r.last3b):r.last3b;if(typeof r.last4b==='number')last4=merge?Math.max(last4,r.last4b):r.last4b;if(typeof r.last5b==='number')last5=merge?Math.max(last5,r.last5b):r.last5b;setCUR();
   if(!merge){if(typeof r.sc==='number')st.sc=r.sc;if(typeof r.f==='string')st.f=r.f;if(Array.isArray(r.closed))collapsed=new Set(r.closed)}
-  try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(KEY+'-last2b',String(last2));localStorage.setItem(KEY+'-last3',String(last3));localStorage.setItem(KEY+'-last4',String(last4));localStorage.setItem(KEY+'-sc',String(st.sc));localStorage.setItem(KEY+'-closed',JSON.stringify([...collapsed]))}catch(_){}}
+  try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(KEY+'-last2b',String(last2));localStorage.setItem(KEY+'-last3',String(last3));localStorage.setItem(KEY+'-last4',String(last4));localStorage.setItem(KEY+'-last5',String(last5));localStorage.setItem(KEY+'-sc',String(st.sc));localStorage.setItem(KEY+'-closed',JSON.stringify([...collapsed]))}catch(_){}}
 (async()=>{try{if(typeof claude==='undefined'||!claude.use)return;
   const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;const id=await user.id();if(!id)return;
   SY.ref=db.collection('data/users/'+id).doc('progress');
